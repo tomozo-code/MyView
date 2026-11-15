@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+//using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 // --------------------------------------------------------
 // メインフォーム
@@ -158,6 +158,12 @@ namespace MyView
         // 起動時にフォルダーを設定するとき、TreeViewの再読み込みを抑止する
         private bool _suppressTreeSelectionLoad;
 
+        // treeViewFoldersホバー中ノード
+        private TreeNode? hoverNode = null;
+
+        // 右クリックしたフォルダ
+        private TreeNode? contextMenuNode;
+
         // ============================================================
         // コンストラクタ
         // ============================================================
@@ -217,6 +223,22 @@ namespace MyView
             // Designer側ですでに登録されていても二重登録しない。
             listViewThumbnails.RetrieveVirtualItem -= ListViewThumbnails_RetrieveVirtualItem;
             listViewThumbnails.RetrieveVirtualItem += ListViewThumbnails_RetrieveVirtualItem;
+
+            // TreeViewを自前描画にする
+            treeViewFolders.DrawMode = TreeViewDrawMode.OwnerDrawText;
+
+            // TreeViewのちらつき防止(普通は触れないので呪文を唱える感じ)
+            // TreeView の「ダブルバッファ」を強制ONにして、描画ちらつきを減らす
+            // ダブルバッファとは、画面に直接描かずに、裏画面（メモリ）に描く → 下書きしてから一瞬で貼る感じ
+            // TreeViewクラス情報取得しアクセス
+            typeof(TreeView).InvokeMember(
+                "DoubleBuffered",
+                System.Reflection.BindingFlags.NonPublic | // 隠しプロパティも対象に触る
+                System.Reflection.BindingFlags.Instance | // TreeView 個体に対して設定
+                System.Reflection.BindingFlags.SetProperty, // プロパティへ値を書き込む
+                null, // 通常はnullでOK
+                treeViewFolders, // 実際に対象となるTreeView
+                new object[] { true }); // DoubleBuffered = trueと意味する
 
             // ドライブ一覧
             LoadDriveNodes();
@@ -615,8 +637,29 @@ namespace MyView
                     if (string.IsNullOrWhiteSpace(folderPath))
                         continue;
 
+                    //if (!Directory.Exists(folderPath))
+                    //    continue;
+
+                    // フォルダが存在しない場合は除外
                     if (!Directory.Exists(folderPath))
                         continue;
+
+                    // 画像ファイルがないフォルダは除外
+                    try
+                    {
+                        bool hasImage = Directory.EnumerateFiles(folderPath)
+                            .Any(file =>
+                                _validExtensions.Contains(
+                                    Path.GetExtension(file).ToLowerInvariant()));
+
+                        if (!hasImage)
+                            continue;
+                    }
+                    catch
+                    {
+                        // アクセスできないフォルダは除外
+                        continue;
+                    }
 
                     // 重複登録を防止
                     if (_recentFolders.Any(path =>
@@ -714,64 +757,6 @@ namespace MyView
 
             UpdateRecentFolderMenu();
         }
-
-        /*
-        // ============================================================
-        // 最近開いたフォルダのメニューを更新
-        // ============================================================
-        private void UpdateRecentFolderMenu()
-        {
-            recentfolderMenu.DropDownItems.Clear();
-
-            // 存在するフォルダだけ残す
-            _recentFolders.RemoveAll(path =>
-                !Directory.Exists(path));
-
-            // 履歴がない場合
-            if (_recentFolders.Count == 0)
-            {
-                var emptyItem = new ToolStripMenuItem("履歴はありません")
-                {
-                    Enabled = false
-                };
-
-                recentfolderMenu.DropDownItems.Add(emptyItem);
-                return;
-            }
-
-            // 履歴をメニューに追加
-            for (int i = 0; i < _recentFolders.Count; i++)
-            {
-                string folderPath = _recentFolders[i];
-
-                var item = new ToolStripMenuItem(folderPath)
-                {
-                    Tag = folderPath,
-                    ToolTipText = folderPath
-                };
-
-                item.Click += RecentFolderMenuItem_Click;
-
-                recentfolderMenu.DropDownItems.Add(item);
-            }
-
-            // 区切り線
-            recentfolderMenu.DropDownItems.Add(new ToolStripSeparator());
-
-            // 履歴をすべてクリア
-            var clearItem = new ToolStripMenuItem("履歴をすべてクリア");
-
-            clearItem.Click += (sender, e) =>
-            {
-                ClearRecentFolder();
-            };
-
-            recentfolderMenu.DropDownItems.Add(clearItem);
-
-            // 整理した履歴を保存
-            SaveRecentFolders();
-        }
-        */
 
         // ============================================================
         // 最近開いたフォルダのメニューを更新
@@ -997,9 +982,6 @@ namespace MyView
                 return;
             }
 
-            // 最近開いたフォルダに追加
-            AddRecentFolder(folderPath);
-
             StatusLabel1.Text = "画像ファイルを検索中...";
 
             // 画像ファイルを検索
@@ -1029,11 +1011,7 @@ namespace MyView
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    ex.Message,
-                    "画像検索エラー",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "画像検索エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                 return;
             }
@@ -1071,6 +1049,9 @@ namespace MyView
                 printMenu.Enabled = false;
                 return;
             }
+
+            // 画像が1枚以上ある場合だけ履歴に追加
+            AddRecentFolder(folderPath);
 
             // サムネイル作成開始
             StatusLabel1.Text = $"{_imageFiles.Count:N0} 枚の画像を読み込み中...";
@@ -2344,19 +2325,31 @@ namespace MyView
         {
             try
             {
+                // 設定ファイルの保存フォルダを取得
                 string? folderPath = Path.GetDirectoryName(LastFolderFilePath);
 
-                if (!string.IsNullOrEmpty(folderPath))
-                {
-                    Directory.CreateDirectory(folderPath);
+                if (string.IsNullOrEmpty(folderPath))
+                    return;
 
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = "explorer.exe",
-                        Arguments = $"\"{folderPath}\"",
-                        UseShellExecute = true
-                    });
+                // フォルダが存在するか確認
+                if (!Directory.Exists(folderPath))
+                {
+                    MessageBox.Show(
+                        "設定フォルダが見つかりません。",
+                        "確認",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+
+                    return;
                 }
+
+                // エクスプローラーで開く
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "explorer.exe",
+                    Arguments = $"\"{folderPath}\"",
+                    UseShellExecute = true
+                });
             }
             catch (Exception ex)
             {
@@ -2773,6 +2766,454 @@ namespace MyView
             _previewForm.WindowState = form3OriginalWindowState;
 
             layoutSaved = false;
+        }
+
+        // ============================================================
+        // TreeView(treeViewFolders)の自前描画
+        // ============================================================
+        private void treeViewFolders_DrawNode(object? sender, DrawTreeNodeEventArgs e)
+        {
+
+            //e.DrawDefault = true;
+
+            // 標準描画を停止
+            e.DrawDefault = false;
+
+            // 描画用の Graphics オブジェクトを取り出す
+            Graphics g = e.Graphics;
+
+            // null対策
+            if (e.Node == null) return;
+
+            // --- 選択・ホバー状態に応じた背景を描画 -----------------------
+            // 選択状態
+            bool isSelected = (treeViewFolders.SelectedNode == e.Node);
+
+            // 背景色
+            Color backColor;
+
+            // 行全体の描画範囲
+            // x座標、Y座標、幅、高さ を指定
+            Rectangle rowRect = new Rectangle(
+                0, // x座標(左端から塗る)
+                e.Bounds.Top, // y座標(今描画しているフォルダの上端)
+                treeViewFolders.Width - 1, // 幅(TreeViewの全幅)
+                treeViewFolders.ItemHeight - 1 // 高さ(TreeViewの全高)
+            );
+
+            // 選択中？
+            if (isSelected)
+            {
+                // 選択中だったら背景を 指定色で塗る
+                backColor = Color.LightSkyBlue;
+                // Windows標準選択色
+                //backColor = SystemColors.Highlight;
+            }
+
+            // マウスホバー中？
+            else if (e.Node == hoverNode)
+            {
+                // ホバー色(薄いグレー)
+                //backColor = Color.FromArgb(230, 240, 250);
+                backColor = Color.FromArgb(200, 200, 200);
+                //backColor = Color.FromArgb(63, 63, 65);
+
+            }
+            // 選択もホバーもしてない
+            else
+            {
+                // TreeView通常背景色を使う
+                backColor = treeViewFolders.BackColor;
+            }
+
+            // 背景塗り
+            using (Brush backBrush = new SolidBrush(backColor))
+            {
+                // 塗り潰し
+                g.FillRectangle(backBrush, rowRect);
+
+                /*
+                //矩形塗り開始(右端まで塗る)
+                // ブラシ、x座標、Y座標、幅、高さ を指定
+                g.FillRectangle(
+                    backBrush, // 使うブラシ(背景色)
+                    0, // x座標(左端から塗る)
+                    e.Bounds.Top, // y座標(今描画しているフォルダの上端)
+                    treeViewFolders.Width, // 幅(TreeViewの全幅)
+                    treeViewFolders.ItemHeight // 高さ(TreeViewの全高)
+                    );
+                */
+            }
+
+            // 選択中の場合は枠線を描画
+            if (isSelected)
+            {
+                using (Pen borderPen = new Pen(Color.DodgerBlue, 1))
+                {
+                    // 枠線
+                    g.DrawRectangle(borderPen, rowRect);
+                }
+            }
+
+            // --- ツリー線描画 ----------------
+            // 線色(選択状態は白、未選択は黒)
+            Color lineColor =
+                isSelected
+                ? Color.White
+                : Color.Black;
+
+
+            // 線を描くための Pen 作成
+            using (Pen linePen = new Pen(lineColor))
+            {
+                // 使える線種
+                // DashStyle.Solid       実線
+                // DashStyle.Dot         点線 ← Explorer風
+                // DashStyle.Dash        長い破線
+                // DashStyle.DashDot     一点鎖線
+                // DashStyle.DashDotDot  二点鎖線
+                linePen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dot;
+                //linePen.DashStyle = System.Drawing.Drawing2D.DashStyle.Solid;
+                // 線幅
+                linePen.Width = 1;
+                // 線を線幅の真ん中に書く
+                linePen.Alignment = System.Drawing.Drawing2D.PenAlignment.Center;
+
+                // ノード中央Y座標計算
+                int midY = e.Bounds.Top + treeViewFolders.ItemHeight / 2;
+
+                // +ボックス中央X
+                int glyphX = e.Bounds.X - 25;
+
+                // 横線（+からアイコン方向）
+                // ルート以外だけ横線
+                if (e.Node.Level > 0)
+                {
+                    // 子ノードなので横線を描画
+                    g.DrawLine(
+                    linePen, // 使うPen
+                    glyphX + 0, // 開始x座標
+                    midY, // 開始y座標
+                    glyphX + 30, // 終了x座標
+                    midY // 終了y座標
+                    );
+                }
+
+                // 縦線（自ノード）
+                // 末っ子なら中央まで
+                int bottomY;
+
+                // 次兄弟がいない？
+                if (e.Node.NextNode == null)
+                {
+                    // └ (末っ子なので中央で縦線を止める)
+                    bottomY = midY;
+                }
+                else
+                {
+                    // ├ (兄弟おるんで、縦線を下まで伸ばす)
+                    bottomY = e.Bounds.Bottom;
+                }
+                // 縦線描画
+                g.DrawLine(
+                    linePen, // 使うPen
+                    glyphX + 0, // 開始x座標
+                    e.Bounds.Top, // 開始y座標
+                    glyphX + 0, // 終了x座標
+                    bottomY // 終了y座標
+                );
+
+                // 親階層の縦線(親ノード取得)
+                TreeNode? parent = e.Node.Parent;
+
+                //int parentX = glyphX - 20;
+
+                // 親が存在する限り上へ辿る
+                while (parent != null)
+                {
+                    // 親階層のXを計算(縦線が揃うように計算)
+                    int x = (e.Bounds.X - 25) - ((e.Node.Level - parent.Level) * 19);
+
+                    // 次兄弟があるなら縦線継続
+                    if (parent.NextNode != null)
+                    {
+                        g.DrawLine(
+                            linePen, // 使うPen
+                            x + 0, // 開始x座標
+                            e.Bounds.Top, // 開始y座標
+                            x + 0, // 終了x座標
+                            e.Bounds.Bottom // 終了y座標
+                        );
+                    }
+                    // さらに上の親へ移動
+                    parent = parent.Parent;
+                }
+            }
+
+            // ---  + - ボタン描画  --------------------------
+            if (e.Node.Nodes.Count > 0)
+            {
+                // 四角領域を作成
+                Rectangle glyphRect = new Rectangle(
+                    e.Bounds.X - 10,
+                    e.Bounds.Y + (treeViewFolders.ItemHeight - 10) / 2,
+                    10,
+                    10
+                );
+
+                // 枠(枠はグレー、塗り潰しは白)
+                g.FillRectangle(Brushes.White, glyphRect);
+                g.DrawRectangle(Pens.Gray, glyphRect);
+
+                // 横線(-)
+                g.DrawLine(
+                    Pens.Black,
+                    glyphRect.Left + 2,
+                    glyphRect.Top + 5,
+                    glyphRect.Right - 2,
+                    glyphRect.Top + 5
+                );
+
+                // 閉じてる時だけ縦線（＋）
+                if (!e.Node.IsExpanded)
+                {
+                    g.DrawLine(
+                        Pens.Black,
+                        glyphRect.Left + 5,
+                        glyphRect.Top + 2,
+                        glyphRect.Left + 5,
+                        glyphRect.Bottom - 2
+                    );
+                }
+
+            }
+
+            // ノードごとの文字設定
+            // ノード文字色(選択時の文字の色)
+            Color foreColor = (e.State & TreeNodeStates.Selected) != 0 ? Color.Black : e.Node.ForeColor;
+
+            // ベースフォント
+            Font baseFont = e.Node.NodeFont ?? treeViewFolders.Font;
+
+            // 選択中なら太字、それ以外は通常
+            FontStyle fontStyle = isSelected
+                ? baseFont.Style | FontStyle.Bold
+                : baseFont.Style;
+
+            // 描画位置
+            int textX = e.Bounds.X + 5;
+
+            // 文字描画範囲(上下中央用Rect)
+            Rectangle textRect = new Rectangle(
+                //e.Bounds.X + 20,
+                textX,
+                e.Bounds.Y,
+                //e.Bounds.Width + e.Bounds.X,
+                treeViewFolders.Width - textX - 4,
+                treeViewFolders.ItemHeight
+            );
+
+            // 描画用フォントを作成
+            using (Font nodeFont = new Font(baseFont, fontStyle))
+            {
+                // 文字描画
+                TextRenderer.DrawText(
+                    g, // 描画先の Graphics オブジェクト
+                    e.Node.Text, // 描画する文字列
+                    nodeFont, // フォント
+                    textRect, // フォルダ名を書く範囲
+                    foreColor, // 色
+                    TextFormatFlags.VerticalCenter | // 縦方向中央揃え
+                    TextFormatFlags.Left | // 左寄せ
+                    TextFormatFlags.NoPrefix // &を特殊記号として扱わない
+                );
+            }
+
+        }
+
+        // ============================================================
+        // TreeView(treeViewFolders)の余白部分をクリックしても行を選択
+        // ============================================================
+        private void treeViewFolders_MouseDown(object? sender, MouseEventArgs e)
+        {
+            TreeNode? node = treeViewFolders.GetNodeAt(e.Location);
+
+            if (node == null)
+                return;
+
+            // 右クリックの場合
+            if (e.Button == MouseButtons.Right)
+            {
+                // 右クリックしたノードを記憶
+                contextMenuNode = node;
+
+                // 右クリックしたノードを選択
+                treeViewFolders.SelectedNode = node;
+
+                return;
+            }
+
+            if (e.Button != MouseButtons.Left)
+                return;
+
+            // クリック前に選択されていたノードを取得
+            bool isAlreadySelected = (treeViewFolders.SelectedNode == node);
+
+            // 対象ノードを選択
+            treeViewFolders.SelectedNode = node;
+
+            // 子ノードがない場合は終了
+            if (node.Nodes.Count == 0)
+                return;
+
+            // 選択中のノードを再クリックした場合
+            if (isAlreadySelected)
+            {
+                // 展開・折りたたみを切り替える
+                if (node.IsExpanded)
+                    // たたむ
+                    node.Collapse();
+                else
+                    // 展開
+                    node.Expand();
+            }
+            else
+            {
+                // 新しく選択したノードは展開する
+                node.Expand();
+            }
+
+            /*
+            TreeNode? node = treeViewFolders.GetNodeAt(e.Location);
+
+            if (node == null)
+                return;
+
+            // 対象ノードを選択
+            treeViewFolders.SelectedNode = node;
+
+            // 左ボタンのダブルクリックか確認
+            if (e.Button == MouseButtons.Left && e.Clicks == 2)
+            {
+                // 子ノードがある場合だけ展開・折りたたみ
+                if (node.Nodes.Count > 0)
+                {
+                    if (node.IsExpanded)
+                    {
+                        node.Collapse();
+                    }
+                    else
+                    {
+                        node.Expand();
+                    }
+                }
+            }
+            */
+        }
+
+        // ============================================================
+        // TreeView(treeViewFolders)のマウスホバー
+        // ============================================================
+        private void treeViewFolders_MouseMove(object sender, MouseEventArgs e)
+        {
+            var node = treeViewFolders.GetNodeAt(e.Location);
+
+            // マウスホバーで薄く塗る
+            if (hoverNode != node)
+            {
+                hoverNode = node;
+                treeViewFolders.Invalidate();
+            }
+        }
+
+        // ============================================================
+        // フォルダーツリー右クリ(エクスプローラーで開く)
+        // ============================================================
+        private void explorerOpen_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // 右クリックしたノードのパスを取得
+                string? path = contextMenuNode?.Tag?.ToString();
+
+                if (string.IsNullOrWhiteSpace(path))
+                    return;
+
+                string? folderPath;
+
+                if (Directory.Exists(path))
+                {
+                    // フォルダパスの場合
+                    folderPath = path;
+                }
+                else
+                {
+                    // ファイルパスの場合は親フォルダ
+                    folderPath = Path.GetDirectoryName(path);
+                }
+
+                if (!string.IsNullOrEmpty(folderPath) &&
+                    Directory.Exists(folderPath))
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = "explorer.exe",
+                        Arguments = $"\"{folderPath}\"",
+                        UseShellExecute = true
+                    });
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "指定されたフォルダが見つかりません。",
+                        "確認",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"フォルダを開けませんでした。\r\n\r\n{ex.Message}",
+                    "エラー",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+
+        }
+
+        // ============================================================
+        // フォルダーツリー右クリ(パスをコピー)
+        // ============================================================
+        private void pathCopy_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // 右クリックしたノードのパスを取得
+                string? path = contextMenuNode?.Tag?.ToString();
+
+                if (string.IsNullOrWhiteSpace(path))
+                    return;
+
+                // クリップボードにコピー
+                Clipboard.SetText(path);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"パスをコピーできませんでした。\r\n\r\n{ex.Message}",
+                    "エラー",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        // ============================================================
+        // フォルダーツリー右クリ(更新)
+        // ============================================================
+        private void reLoad_Click(object sender, EventArgs e)
+        {
+            RefreshFolderTree();
         }
     }
 }

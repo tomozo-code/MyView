@@ -117,13 +117,45 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <metadata name="conMenu2.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>511, 17</value>
+  </metadata>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="reLoad.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
+        YQUAAAEoSURBVFhH7ZYrDgJBEERLcgQkEolEIpE4joJEIpFIjoBEIpFIJBKJREIqoZJOLfv/EJJ9SQey
+        0z1VMzvTAPT0/CkTABsABwB7ACsAQ09qgyOAV04wpzVGJnYBcAbw/GJk5sVNMfAHAYpGE2tP6IprMDH3
+        wa6IJkrDbWZh1nYXQQZKHUyJK+qY4HUttQsu3oQJzTH2ASdNvK6J+6d+G54l5orij8/95nd2uXjHE4Up
+        KJ+oeekcyFBiLokTtthYJBNF8J3kIvjJRUmckdm62eeZxIIquAmPTHEyDclVSTORKy5UkHt6M3AThcVJ
+        rU4WkIlS4kIGTj7QFfwh+bmJnb1H/ifonIWZYPBe844z1Lgqv+uiRKG0uHlRG3BHuHLeFAY75tKTenr+
+        gjf0IJDQnn3HYgAAAABJRU5ErkJggg==
+</value>
+  </data>
+  <data name="explorerOpen.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAO1JREFUWEft
+        lrENwjAQRV1SMgIlJaMwAiPQMQJjUFIyCmXGoKQEfSmHjs8lti+H5MJP+hLhTucXR46SUqfTILeU0r0g
+        f+FVmVA2avAlEy1xqMiOF9WgWHpnWtYTkxoBsERizcNArUA4zQrw9kXmiyYFcHT4v6U8x3kDFyyBx3iN
+        sx+FrLHngiUg1+axcbAy1vjAArPNTs5zM1lAmvHMopD5Vy4AFpDfEIlCZuIt+sOUQBT61W2iBba5ZgfY
+        dsybfKRaINvsQGafuCBogWyzg+yO6m2X8IeIN7KjswKABaJjHj+m9KO0NkdeqNNpgjedPPuhDTqDogAA
+        AABJRU5ErkJggg==
+</value>
+  </data>
+  <data name="pathCopy.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAKJJREFUWEft
+        l8sJgDAQROdoCR4twTLsyDIswaNHS7EkRXBB1kRNdvAD+2BOCZNHcskCP6AFMCWk0QUWBgBzRmgSUjgC
+        6G+ELiFltV6IQL8Jq4BZgiFgkmAJ3JKoAHRbBKbApcR6iGwU2AL77gMMgTN09wEXcAEXcAEXcIFPCzAT
+        JSRQBgosSf6QPMrrAvvr1gNHarLRb5abbIptHtQDZ2r+wwLqhhFPhsApuwAAAABJRU5ErkJggg==
+</value>
+  </data>
   <metadata name="conMenu1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>262, 17</value>
   </metadata>
   <metadata name="menuStrip1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>384, 17</value>
   </metadata>
-  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
   <data name="printMenu.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAMJJREFUWEft
@@ -135,12 +167,12 @@
   </data>
   <data name="recentfolderMenu.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
-        YQUAAADtSURBVFhH7ZaxDcIwEEVdUjICJSWjMAIj0DECY1BSMgplxqCkBH0ph47PJbYvh+TCT/oS4U7n
-        F0eOklKn0yC3lNK9IH/hVZlQNmrwJRMtcajIjhfVoFh6Z1rWE5MaAbBEYs3DQK1AOM0K8PZF5osmBXB0
-        +L+lPMd5Axcsgcd4jbMfhayx54IlINfmsXGwMtb4wAKzzU7OczNZQJrxzKKQ+VcuABaQ3xCJQmbiLfrD
-        lEAU+tVtogW2uWYH2HbMm3ykWiDb7EBmn7ggaIFss4Psjuptl/CHiDeyo7MCgAWiYx4/pvSjtDZHXqjT
-        aYI3nTz7oQ06g6IAAAAASUVORK5CYII=
+        iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAO1JREFUWEft
+        lrENwjAQRV1SMgIlJaMwAiPQMQJjUFIyCmXGoKQEfSmHjs8lti+H5MJP+hLhTucXR46SUqfTILeU0r0g
+        f+FVmVA2avAlEy1xqMiOF9WgWHpnWtYTkxoBsERizcNArUA4zQrw9kXmiyYFcHT4v6U8x3kDFyyBx3iN
+        sx+FrLHngiUg1+axcbAy1vjAArPNTs5zM1lAmvHMopD5Vy4AFpDfEIlCZuIt+sOUQBT61W2iBba5ZgfY
+        dsybfKRaINvsQGafuCBogWyzg+yO6m2X8IeIN7KjswKABaJjHj+m9KO0NkdeqNNpgjedPPuhDTqDogAA
+        AABJRU5ErkJggg==
 </value>
   </data>
   <data name="exitMenu.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
