@@ -359,6 +359,9 @@ namespace MyView
                 // 再描画
                 pictureBox1.Invalidate();
 
+                // 描画を直ちに実行
+                pictureBox1.Update();
+
             }
             catch (Exception ex)
             {
@@ -536,10 +539,11 @@ namespace MyView
 
             string imagePath = _imageFiles[_currentImageIndex];
 
-            SetImage(imagePath);
-
-            // Form1へ通知
+            // 先にForm1へ通知
             ImageChanged?.Invoke(imagePath);
+
+            // 画像を表示
+            SetImage(imagePath);
 
         }
 
@@ -561,11 +565,11 @@ namespace MyView
 
             string imagePath = _imageFiles[_currentImageIndex];
 
-            SetImage(imagePath);
-
-            // Form1へ通知
+            // 先にForm1へ通知
             ImageChanged?.Invoke(imagePath);
 
+            // 画像を表示
+            SetImage(imagePath);
 
         }
 
@@ -1495,10 +1499,10 @@ namespace MyView
             using SaveFileDialog dialog = new SaveFileDialog
             {
                 Title = "画像を保存",
-                FileName = "ClipboardImage.png",
+                FileName = "ClipboardImage.jpg",
                 Filter =
-                    "PNG画像 (*.png)|*.png|" +
                     "JPEG画像 (*.jpg;*.jpeg)|*.jpg;*.jpeg|" +
+                    "PNG画像 (*.png)|*.png|" +
                     "BMP画像 (*.bmp)|*.bmp|" +
                     "TIFF画像 (*.tif;*.tiff)|*.tif;*.tiff",
                 FilterIndex = 1,

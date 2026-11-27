@@ -196,6 +196,19 @@ namespace MyView
             treeViewFolders.Dock = DockStyle.Fill;
             listViewThumbnails.Dock = DockStyle.Fill;
 
+
+
+            // 新しいサムネイル表示コントロール
+            imageThumbnailViewer1.Dock = DockStyle.Fill;
+            imageThumbnailViewer1.ThumbnailSize = (int)numThumbnailSize.Value;
+
+            // ListViewの上に表示
+            imageThumbnailViewer1.BringToFront();
+
+
+
+
+
             splitContainer1.SplitterDistance = 200;
             splitContainer1.Panel1MinSize = 100;
 
@@ -211,6 +224,22 @@ namespace MyView
             listViewThumbnails.BackColor = Color.Gainsboro;
             logTxt.BackColor = Color.Gainsboro;
             pathTxt.BackColor = Color.Gainsboro;
+
+
+
+            // imageThumbnailViewer の選択イベント
+            imageThumbnailViewer1.ImageSelected -=
+                ImageThumbnailViewer1_ImageSelected;
+
+            imageThumbnailViewer1.ImageSelected +=
+                ImageThumbnailViewer1_ImageSelected;
+
+            // imageThumbnailViewer のダブルクリックイベント
+            imageThumbnailViewer1.ImageDoubleClicked -=
+                ImageThumbnailViewer1_ImageDoubleClicked;
+
+            imageThumbnailViewer1.ImageDoubleClicked +=
+                ImageThumbnailViewer1_ImageDoubleClicked;
 
 
             // ステータス
@@ -1242,6 +1271,25 @@ namespace MyView
 
                                 ownershipTransferred = true;
 
+                                for (int i = 0; i < thumbnails.Count; i++)
+                                {
+                                    ThumbnailData data = thumbnails[i];
+
+                                    int imageListIndex = firstImageIndex + i;
+
+                                    // 元画像番号とImageList番号を対応付け
+                                    _thumbnailIndexMap[data.Index] = imageListIndex;
+
+                                    // imageThumbnailViewer にサムネイルを追加
+                                    Image thumbnailCopy = new Bitmap(_imageList.Images[imageListIndex]);
+
+                                    imageThumbnailViewer1.AddImage(
+                                        thumbnailCopy,
+                                        _imageFiles[data.Index]
+                                    );
+                                }
+
+                                /*
                                 for (int i = 0;
                                      i < thumbnails.Count;
                                      i++)
@@ -1250,6 +1298,9 @@ namespace MyView
 
                                     _thumbnailIndexMap[data.Index] = firstImageIndex + i;
                                 }
+                                */
+
+
                             }
                             finally
                             {
@@ -1495,6 +1546,9 @@ namespace MyView
 
         private void ClearImages()
         {
+            // 新しいサムネイル表示もクリア
+            imageThumbnailViewer1.ClearImages();
+
             _thumbnailIndexMap.Clear();
             listViewThumbnails.BeginUpdate();
 
@@ -2555,6 +2609,40 @@ namespace MyView
             if (index >= listViewThumbnails.VirtualListSize)
                 return;
 
+            // ListViewの選択を変更
+            listViewThumbnails.SelectedIndices.Clear();
+            listViewThumbnails.SelectedIndices.Add(index);
+
+            // ListViewの選択画像を画面内に表示
+            listViewThumbnails.EnsureVisible(index);
+
+            // imageThumbnailViewerの選択状態とスクロール位置を同期
+            imageThumbnailViewer1.SelectImage(index);
+
+            // 画像情報を表示
+            string fullPath = _imageFiles[index];
+            ShowImageInfo(fullPath);
+        }
+
+        /*
+        private void PreviewForm_ImageChanged(string imagePath)
+        {
+            if (string.IsNullOrEmpty(imagePath))
+                return;
+
+            int index =
+                _imageFiles.FindIndex(
+                    file => string.Equals(
+                        file,
+                        imagePath,
+                        StringComparison.OrdinalIgnoreCase));
+
+            if (index < 0)
+                return;
+
+            if (index >= listViewThumbnails.VirtualListSize)
+                return;
+
             // Form1の選択を変更
             listViewThumbnails.SelectedIndices.Clear();
             listViewThumbnails.SelectedIndices.Add(index);
@@ -2566,6 +2654,7 @@ namespace MyView
             string fullPath = _imageFiles[index];
             ShowImageInfo(fullPath);
         }
+        */
 
         // ============================================================
         // splitContainer1.Panel1(左パネル)と情報ボックスのメニュー状態を更新
@@ -3214,6 +3303,119 @@ namespace MyView
         private void reLoad_Click(object sender, EventArgs e)
         {
             RefreshFolderTree();
+        }
+
+        // ============================================================
+        // imageThumbnailViewer で画像が選択された
+        // ============================================================
+        private void ImageThumbnailViewer1_ImageSelected(
+            object? sender,
+            ThumbnailSelectedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(e.FilePath))
+                return;
+
+            int index = _imageFiles.FindIndex(
+                file => string.Equals(
+                    file,
+                    e.FilePath,
+                    StringComparison.OrdinalIgnoreCase));
+
+            if (index < 0)
+                return;
+
+            if (index >= listViewThumbnails.VirtualListSize)
+                return;
+
+            // ListViewの選択状態を同期
+            listViewThumbnails.SelectedIndices.Clear();
+            listViewThumbnails.SelectedIndices.Add(index);
+            listViewThumbnails.Invalidate();
+
+            // 画像情報を表示
+            ShowImageInfo(_imageFiles[index]);
+
+            // Form3が開いている場合は表示画像を切り替える
+            if (_previewForm != null && !_previewForm.IsDisposed)
+            {
+                _previewForm.SetImage(_imageFiles[index]);
+            }
+        }
+
+        /*
+        private void ImageThumbnailViewer1_ImageSelected(
+            object? sender,
+            ThumbnailSelectedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(e.FilePath))
+                return;
+
+            // --------------------------------------------------------
+            // ファイルパスからForm1側の画像番号を検索
+            // --------------------------------------------------------
+            int index = _imageFiles.FindIndex(
+                file => string.Equals(
+                    file,
+                    e.FilePath,
+                    StringComparison.OrdinalIgnoreCase));
+
+            if (index < 0)
+                return;
+
+            if (index >= listViewThumbnails.VirtualListSize)
+                return;
+
+            // --------------------------------------------------------
+            // ListViewの選択状態を同期
+            // --------------------------------------------------------
+            listViewThumbnails.SelectedIndices.Clear();
+
+            listViewThumbnails.SelectedIndices.Add(index);
+
+            // ListViewの選択表示を更新
+            listViewThumbnails.Invalidate();
+
+            // --------------------------------------------------------
+            // 画像情報を更新
+            // --------------------------------------------------------
+            ShowImageInfo(_imageFiles[index]);
+        }
+        */
+
+        // ============================================================
+        // imageThumbnailViewer で画像がダブルクリックされた
+        // ============================================================
+        private void ImageThumbnailViewer1_ImageDoubleClicked(
+            object? sender,
+            ThumbnailSelectedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(e.FilePath))
+                return;
+
+            // Form1側の画像番号を検索
+            int index = _imageFiles.FindIndex(
+                file => string.Equals(
+                    file,
+                    e.FilePath,
+                    StringComparison.OrdinalIgnoreCase));
+
+            if (index < 0)
+                return;
+
+            if (index >= listViewThumbnails.VirtualListSize)
+                return;
+
+            // ListViewの選択状態を同期
+            listViewThumbnails.SelectedIndices.Clear();
+            listViewThumbnails.SelectedIndices.Add(index);
+
+            // ListViewの表示位置を合わせる
+            listViewThumbnails.EnsureVisible(index);
+
+            // 既存のForm3起動処理を呼び出す
+            ListViewThumbnails_DoubleClick(
+                listViewThumbnails,
+                EventArgs.Empty);
         }
     }
 }

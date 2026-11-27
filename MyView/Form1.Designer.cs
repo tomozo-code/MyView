@@ -34,9 +34,11 @@
             splitContainer2 = new SplitContainer();
             treeViewFolders = new TreeView();
             conMenu2 = new ContextMenuStrip(components);
+            reLoad = new ToolStripMenuItem();
             explorerOpen = new ToolStripMenuItem();
             pathCopy = new ToolStripMenuItem();
             logTxt = new TextBox();
+            imageThumbnailViewer1 = new imageThumbnailViewer();
             listViewThumbnails = new ListView();
             conMenu1 = new ContextMenuStrip(components);
             conTxtMenu1 = new ToolStripMenuItem();
@@ -72,7 +74,6 @@
             statusStrip1 = new StatusStrip();
             StatusLabel1 = new ToolStripStatusLabel();
             pathTxt = new TextBox();
-            reLoad = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
             splitContainer1.Panel2.SuspendLayout();
@@ -103,6 +104,7 @@
             // 
             // splitContainer1.Panel2
             // 
+            splitContainer1.Panel2.Controls.Add(imageThumbnailViewer1);
             splitContainer1.Panel2.Controls.Add(listViewThumbnails);
             splitContainer1.Panel2.Cursor = Cursors.Default;
             splitContainer1.Size = new Size(800, 440);
@@ -152,7 +154,17 @@
             conMenu2.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
             conMenu2.Items.AddRange(new ToolStripItem[] { reLoad, explorerOpen, pathCopy });
             conMenu2.Name = "conMenu2";
-            conMenu2.Size = new Size(235, 140);
+            conMenu2.Size = new Size(235, 118);
+            // 
+            // reLoad
+            // 
+            reLoad.Image = (Image)resources.GetObject("reLoad.Image");
+            reLoad.ImageScaling = ToolStripItemImageScaling.None;
+            reLoad.Name = "reLoad";
+            reLoad.Size = new Size(234, 38);
+            reLoad.Text = "更新(&U)";
+            reLoad.ToolTipText = "表示を更新(再読み込み)します。";
+            reLoad.Click += reLoad_Click;
             // 
             // explorerOpen
             // 
@@ -182,6 +194,19 @@
             logTxt.ScrollBars = ScrollBars.Both;
             logTxt.Size = new Size(100, 50);
             logTxt.TabIndex = 3;
+            // 
+            // imageThumbnailViewer1
+            // 
+            imageThumbnailViewer1.AutoScroll = true;
+            imageThumbnailViewer1.AutoScrollMinSize = new Size(0, 12);
+            imageThumbnailViewer1.BackColor = SystemColors.Control;
+            imageThumbnailViewer1.BorderStyle = BorderStyle.FixedSingle;
+            imageThumbnailViewer1.Font = new Font("Yu Gothic UI", 14F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            imageThumbnailViewer1.Location = new Point(37, 196);
+            imageThumbnailViewer1.Margin = new Padding(4, 4, 4, 4);
+            imageThumbnailViewer1.Name = "imageThumbnailViewer1";
+            imageThumbnailViewer1.Size = new Size(396, 183);
+            imageThumbnailViewer1.TabIndex = 4;
             // 
             // listViewThumbnails
             // 
@@ -355,7 +380,7 @@
             folderUpdate.Image = (Image)resources.GetObject("folderUpdate.Image");
             folderUpdate.ImageScaling = ToolStripItemImageScaling.None;
             folderUpdate.Name = "folderUpdate";
-            folderUpdate.Size = new Size(196, 38);
+            folderUpdate.Size = new Size(194, 38);
             folderUpdate.Text = "更新(&U)";
             folderUpdate.ToolTipText = "表示を更新(再読み込み)します。";
             folderUpdate.Click += folderUpdate_Click;
@@ -363,7 +388,7 @@
             // toolStripSeparator1
             // 
             toolStripSeparator1.Name = "toolStripSeparator1";
-            toolStripSeparator1.Size = new Size(193, 6);
+            toolStripSeparator1.Size = new Size(191, 6);
             // 
             // foldertreeMenu
             // 
@@ -372,7 +397,7 @@
             foldertreeMenu.Image = (Image)resources.GetObject("foldertreeMenu.Image");
             foldertreeMenu.ImageScaling = ToolStripItemImageScaling.None;
             foldertreeMenu.Name = "foldertreeMenu";
-            foldertreeMenu.Size = new Size(196, 38);
+            foldertreeMenu.Size = new Size(194, 38);
             foldertreeMenu.Text = "フォルダツリー(&F)";
             foldertreeMenu.ToolTipText = "フォルダツリーの表示・非表示を切り替えます。";
             foldertreeMenu.Click += foldertreeMenu_Click;
@@ -384,7 +409,7 @@
             infoboxMenu.Image = (Image)resources.GetObject("infoboxMenu.Image");
             infoboxMenu.ImageScaling = ToolStripItemImageScaling.None;
             infoboxMenu.Name = "infoboxMenu";
-            infoboxMenu.Size = new Size(196, 38);
+            infoboxMenu.Size = new Size(194, 38);
             infoboxMenu.Text = "情報ボックス(&I)";
             infoboxMenu.ToolTipText = "情報ボックスの表示・非表示を切り替えます。";
             infoboxMenu.Click += infoboxMenu_Click;
@@ -392,14 +417,14 @@
             // toolStripSeparator2
             // 
             toolStripSeparator2.Name = "toolStripSeparator2";
-            toolStripSeparator2.Size = new Size(193, 6);
+            toolStripSeparator2.Size = new Size(191, 6);
             // 
             // LeftRightLayout
             // 
             LeftRightLayout.Image = (Image)resources.GetObject("LeftRightLayout.Image");
             LeftRightLayout.ImageScaling = ToolStripItemImageScaling.None;
             LeftRightLayout.Name = "LeftRightLayout";
-            LeftRightLayout.Size = new Size(196, 38);
+            LeftRightLayout.Size = new Size(194, 38);
             LeftRightLayout.Text = "左右配置";
             LeftRightLayout.ToolTipText = "サムネイルと画像ビューを左右に配置します。";
             LeftRightLayout.Click += LeftRightLayout_Click;
@@ -409,7 +434,7 @@
             TopBottomLayout.Image = (Image)resources.GetObject("TopBottomLayout.Image");
             TopBottomLayout.ImageScaling = ToolStripItemImageScaling.None;
             TopBottomLayout.Name = "TopBottomLayout";
-            TopBottomLayout.Size = new Size(196, 38);
+            TopBottomLayout.Size = new Size(194, 38);
             TopBottomLayout.Text = "上下配置";
             TopBottomLayout.ToolTipText = "サムネイルと画像ビューを上下に配置します。";
             TopBottomLayout.Click += TopBottomLayout_Click;
@@ -419,7 +444,7 @@
             LayoutReset.Image = (Image)resources.GetObject("LayoutReset.Image");
             LayoutReset.ImageScaling = ToolStripItemImageScaling.None;
             LayoutReset.Name = "LayoutReset";
-            LayoutReset.Size = new Size(196, 38);
+            LayoutReset.Size = new Size(194, 38);
             LayoutReset.Text = "配置解除";
             LayoutReset.ToolTipText = "サムネイルと画像ビューの配置を解除します。";
             LayoutReset.Click += LayoutReset_Click;
@@ -497,16 +522,6 @@
             pathTxt.Click += pathTxt_Click;
             pathTxt.KeyDown += PathTxt_KeyDown;
             pathTxt.Leave += pathTxt_Leave;
-            // 
-            // reLoad
-            // 
-            reLoad.Image = (Image)resources.GetObject("reLoad.Image");
-            reLoad.ImageScaling = ToolStripItemImageScaling.None;
-            reLoad.Name = "reLoad";
-            reLoad.Size = new Size(234, 38);
-            reLoad.Text = "更新(&U)";
-            reLoad.ToolTipText = "表示を更新(再読み込み)します。";
-            reLoad.Click += reLoad_Click;
             // 
             // Form1
             // 
@@ -596,5 +611,6 @@
         private ToolStripMenuItem explorerOpen;
         private ToolStripMenuItem pathCopy;
         private ToolStripMenuItem reLoad;
+        private imageThumbnailViewer imageThumbnailViewer1;
     }
 }
