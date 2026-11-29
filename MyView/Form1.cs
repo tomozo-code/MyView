@@ -51,6 +51,11 @@ using System.Windows.Forms;
 // ClickThroughMenuStrip.cs:form1が非アクティブでもメニューをクリックしたら展開するクラス
 // ClickThroughToolStrip.cs:form3が非アクティブでもツールバーをクリックしたら発火するクラス
 
+// --------------------------------------------------------
+// ユーザーコントロール
+// --------------------------------------------------------
+//imageThumbnailViewer.cs:サムネイル表示用 Form1に配置
+
 namespace MyView
 {
     public partial class Form1 : Form
@@ -63,17 +68,6 @@ namespace MyView
         // 現在表示している画像ファイル
         private List<string> _imageFiles = new List<string>();
 
-        // サムネイル用ImageList
-        private ImageList _imageList = new ImageList();
-
-        // 画像番号 → ImageList番号
-        // 例：
-        // 0番目の画像 → ImageListの1番
-        // 1番目の画像 → ImageListの2番
-        // ImageListの0番はプレースホルダー
-        private readonly Dictionary<int, int>
-            _thumbnailIndexMap = new Dictionary<int, int>();
-
         // 現在の読み込み処理
         private CancellationTokenSource? _cts;
 
@@ -81,14 +75,6 @@ namespace MyView
         // フォルダー変更やサムネイルサイズ変更のたびに増やす。
         // 古い処理が新しい画面へ画像を追加しないようにする。
         private int _loadGeneration = 0;
-
-        // プレースホルダー
-        private Image? _placeholderImage;
-
-        // ドラッグ開始位置・対象画像番号
-        private Point _dragStartPoint;
-        private int _dragIndex = -1;
-
 
         // 配置解除前のウィンドウ位置・サイズ・状態を保存
         private Rectangle form1OriginalBounds;
@@ -123,33 +109,30 @@ namespace MyView
                 "MyView",
                 "RecentFolder.txt");
 
+        // サムネイルサイズ設定ファイル
+        // C:\Users\ユーザー名\AppData\Local\MyView\ThumbnailSize.txt
+        private readonly string ThumbnailSizeFilePath =
+            Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "MyView",
+                "ThumbnailSize.txt");
+
         // 最近開いたフォルダの一覧
         private readonly List<string> _recentFolders = new List<string>();
 
         // 履歴の最大保存件数
         private const int MaxRecentFolders = 10;
 
-
-        // ListViewの縦スクロールを先頭へ戻す
-        [DllImport("user32.dll")]
-        private static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
-
-        private const uint WM_VSCROLL = 0x0115;
-        private const int SB_TOP = 6;
-
+        // スクロール位置を先頭に戻す
         private void ResetThumbnailScroll()
         {
-            if (listViewThumbnails.IsDisposed || !listViewThumbnails.IsHandleCreated)
+            if (imageThumbnailViewer1.IsDisposed ||
+                !imageThumbnailViewer1.IsHandleCreated)
             {
                 return;
             }
 
-            // 縦スクロールバーを一番上へ
-            SendMessage(listViewThumbnails.Handle, WM_VSCROLL, (IntPtr)SB_TOP, IntPtr.Zero);
-
-            // 念のため再描画
-            listViewThumbnails.Invalidate();
-            listViewThumbnails.Update();
+            imageThumbnailViewer1.ResetScroll();
         }
 
         // フラグ: pathTxtにてフォーカスを得た最初のクリックで全選択するかどうか
@@ -194,9 +177,9 @@ namespace MyView
             // レイアウト
             splitContainer1.Dock = DockStyle.Fill;
             treeViewFolders.Dock = DockStyle.Fill;
-            listViewThumbnails.Dock = DockStyle.Fill;
 
-
+            // サムネイル表示サイズの初期値
+            numThumbnailSize.Value = 256;
 
             // 新しいサムネイル表示コントロール
             imageThumbnailViewer1.Dock = DockStyle.Fill;
@@ -204,10 +187,6 @@ namespace MyView
 
             // ListViewの上に表示
             imageThumbnailViewer1.BringToFront();
-
-
-
-
 
             splitContainer1.SplitterDistance = 200;
             splitContainer1.Panel1MinSize = 100;
@@ -217,29 +196,20 @@ namespace MyView
             splitContainer2.SplitterDistance = splitContainer2.Height - 150;
             splitContainer2.Panel1MinSize = 50;
 
-            numThumbnailSize.Value = 256;
 
             // 背景色(明るいグレー)
             treeViewFolders.BackColor = Color.Gainsboro;
-            listViewThumbnails.BackColor = Color.Gainsboro;
             logTxt.BackColor = Color.Gainsboro;
             pathTxt.BackColor = Color.Gainsboro;
 
 
-
-            // imageThumbnailViewer の選択イベント
-            imageThumbnailViewer1.ImageSelected -=
-                ImageThumbnailViewer1_ImageSelected;
-
-            imageThumbnailViewer1.ImageSelected +=
-                ImageThumbnailViewer1_ImageSelected;
-
             // imageThumbnailViewer のダブルクリックイベント
-            imageThumbnailViewer1.ImageDoubleClicked -=
-                ImageThumbnailViewer1_ImageDoubleClicked;
+            imageThumbnailViewer1.ImageDoubleClicked -= ImageThumbnailViewer1_ImageDoubleClicked;
+            imageThumbnailViewer1.ImageDoubleClicked += ImageThumbnailViewer1_ImageDoubleClicked;
 
-            imageThumbnailViewer1.ImageDoubleClicked +=
-                ImageThumbnailViewer1_ImageDoubleClicked;
+            // imageThumbnailViewer のドロップイベント
+            imageThumbnailViewer1.FileDropped -= ImageThumbnailViewer1_FileDropped;
+            imageThumbnailViewer1.FileDropped += ImageThumbnailViewer1_FileDropped;
 
 
             // ステータス
@@ -248,10 +218,6 @@ namespace MyView
             // 初期設定
             SetupComponents();
 
-            // VirtualModeのアイテム取得イベント
-            // Designer側ですでに登録されていても二重登録しない。
-            listViewThumbnails.RetrieveVirtualItem -= ListViewThumbnails_RetrieveVirtualItem;
-            listViewThumbnails.RetrieveVirtualItem += ListViewThumbnails_RetrieveVirtualItem;
 
             // TreeViewを自前描画にする
             treeViewFolders.DrawMode = TreeViewDrawMode.OwnerDrawText;
@@ -281,31 +247,12 @@ namespace MyView
             int size = (int)numThumbnailSize.Value;
 
             // --------------------------------------------------------
-            // ImageList
+            // imageThumbnailViewer
             // --------------------------------------------------------
-            _imageList.ImageSize = new Size(size, size);
-            _imageList.ColorDepth = ColorDepth.Depth32Bit;
+            imageThumbnailViewer1.Dock = DockStyle.Fill;
+            imageThumbnailViewer1.ThumbnailSize = size;
+            imageThumbnailViewer1.BringToFront();
 
-            // --------------------------------------------------------
-            // プレースホルダー
-            // --------------------------------------------------------
-            _placeholderImage = CreatePlaceholder(size, size);
-            _imageList.Images.Clear();
-            _imageList.Images.Add("placeholder", _placeholderImage);
-
-            // --------------------------------------------------------
-            // ListView
-            // --------------------------------------------------------
-            listViewThumbnails.View = View.LargeIcon;
-
-            // VirtualModeを使用する
-            listViewThumbnails.VirtualMode = true;
-
-            // 選択できる
-            listViewThumbnails.MultiSelect = false;
-
-            // ImageList
-            listViewThumbnails.LargeImageList = _imageList;
         }
 
         // ============================================================
@@ -326,6 +273,9 @@ namespace MyView
             // 最近開いたフォルダの履歴を読み込む
             LoadRecentFolders();
 
+            // サムネイルサイズ設定を読み込む
+            LoadThumbnailSizeSetting();
+
             // エクスプローラーから渡されたファイルパスを取得
             string[] args = Environment.GetCommandLineArgs();
 
@@ -342,7 +292,6 @@ namespace MyView
         // ============================================================
         // エクスプローラーから指定された画像を開く
         // ============================================================
-
         private async Task OpenImageFromExplorerAsync(string imagePath)
         {
             try
@@ -403,7 +352,7 @@ namespace MyView
                         StringComparison.OrdinalIgnoreCase));
 
                 if (index < 0 ||
-                    index >= listViewThumbnails.VirtualListSize)
+                    index >= imageThumbnailViewer1.ImageCount)
                 {
                     StatusLabel1.Text =
                         "指定された画像が一覧に見つかりませんでした。";
@@ -411,18 +360,14 @@ namespace MyView
                 }
 
                 // 指定画像を選択して表示位置へ移動
-                listViewThumbnails.SelectedIndices.Clear();
-                listViewThumbnails.SelectedIndices.Add(index);
-                listViewThumbnails.EnsureVisible(index);
-                listViewThumbnails.Invalidate();
+                imageThumbnailViewer1.SelectImage(index, true);
 
                 // 画像情報を表示
                 ShowImageInfo(imagePath);
 
                 // Form3で画像を表示
-                ListViewThumbnails_DoubleClick(
-                    listViewThumbnails,
-                    EventArgs.Empty);
+                OpenImageInPreview(imagePath);
+
             }
             catch (Exception ex)
             {
@@ -477,23 +422,69 @@ namespace MyView
         }
 
         // ============================================================
-        // プレースホルダー作成
+        // サムネイルサイズ設定の読み込み
         // ============================================================
-        private Image CreatePlaceholder(int width, int height)
+        private void LoadThumbnailSizeSetting()
         {
-            var bmp = new Bitmap(width, height);
-
-            using (var g = Graphics.FromImage(bmp))
+            try
             {
-                g.Clear(Color.LightGray);
+                if (!File.Exists(ThumbnailSizeFilePath))
+                    return;
 
-                using (var pen = new Pen(Color.Gray, 2))
+                string text = File.ReadAllText(ThumbnailSizeFilePath);
+
+                if (int.TryParse(text.Trim(), out int size))
                 {
-                    g.DrawRectangle(pen, 1, 1, width - 2, height - 2);
+                    // 最小値・最大値の範囲に収める
+                    size = Math.Max(
+                        (int)numThumbnailSize.Minimum,
+                        Math.Min((int)numThumbnailSize.Maximum, size));
+
+                    // 32刻みに補正（基準は最小値64）
+                    int increment = (int)numThumbnailSize.Increment;
+
+                    size =
+                        (int)numThumbnailSize.Minimum +
+                        (int)Math.Round(
+                            (double)(size - (int)numThumbnailSize.Minimum) / increment,
+                            MidpointRounding.AwayFromZero) * increment;
+
+                    // 念のため再度範囲内に収める
+                    size = Math.Max(
+                        (int)numThumbnailSize.Minimum,
+                        Math.Min((int)numThumbnailSize.Maximum, size));
+
+                    // ValueChangedイベントによる再読み込みを一時停止
+                    numThumbnailSize.ValueChanged -= NumThumbnailSize_ValueChanged;
+
+                    numThumbnailSize.Value = size;
+                    imageThumbnailViewer1.ThumbnailSize = size;
+
+                    // イベントを再登録
+                    numThumbnailSize.ValueChanged += NumThumbnailSize_ValueChanged;
                 }
             }
+            catch
+            {
+                // 設定ファイルの読み込み失敗は無視
+            }
+        }
 
-            return bmp;
+        // ============================================================
+        // サムネイルサイズ設定の保存
+        // ============================================================
+        private void SaveThumbnailSizeSetting()
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(ThumbnailSizeFilePath)!);
+
+                File.WriteAllText(ThumbnailSizeFilePath, numThumbnailSize.Value.ToString());
+            }
+            catch
+            {
+                // 設定ファイルの保存失敗は無視
+            }
         }
 
         // ============================================================
@@ -596,25 +587,6 @@ namespace MyView
             {
                 var dirInfo = new DirectoryInfo(path);
 
-                /*
-                foreach (var dir in dirInfo.GetDirectories())
-                {
-                    if ((dir.Attributes & FileAttributes.Hidden) != 0)
-                    {
-                        continue;
-                    }
-
-                    var childNode = new TreeNode(dir.Name)
-                    {
-                        Tag = dir.FullName
-                    };
-
-                    childNode.Nodes.Add("...");
-
-                    node.Nodes.Add(childNode);
-                }
-                */
-
                 // 画像のファイル名ソート用クラスを利用してフォルダをソート
                 foreach (var dir in dirInfo.GetDirectories()
                     .Where(d => (d.Attributes & FileAttributes.Hidden) == 0)
@@ -665,9 +637,6 @@ namespace MyView
 
                     if (string.IsNullOrWhiteSpace(folderPath))
                         continue;
-
-                    //if (!Directory.Exists(folderPath))
-                    //    continue;
 
                     // フォルダが存在しない場合は除外
                     if (!Directory.Exists(folderPath))
@@ -725,17 +694,14 @@ namespace MyView
         {
             try
             {
-                string? directory =
-                    Path.GetDirectoryName(RecentFolderFilePath);
+                string? directory = Path.GetDirectoryName(RecentFolderFilePath);
 
                 if (!string.IsNullOrEmpty(directory))
                 {
                     Directory.CreateDirectory(directory);
                 }
 
-                File.WriteAllLines(
-                    RecentFolderFilePath,
-                    _recentFolders.Take(MaxRecentFolders));
+                File.WriteAllLines(RecentFolderFilePath, _recentFolders.Take(MaxRecentFolders));
             }
             catch (Exception ex)
             {
@@ -795,8 +761,7 @@ namespace MyView
             recentfolderMenu.DropDownItems.Clear();
 
             // 存在するフォルダだけ残す
-            _recentFolders.RemoveAll(path =>
-                !Directory.Exists(path));
+            _recentFolders.RemoveAll(path => !Directory.Exists(path));
 
             // 履歴がない場合
             if (_recentFolders.Count == 0)
@@ -1052,24 +1017,12 @@ namespace MyView
 
             // 画像一覧を設定
             _imageFiles = files;
-            _thumbnailIndexMap.Clear();
-            listViewThumbnails.BeginUpdate();
 
-            try
-            {
-                listViewThumbnails.VirtualListSize = _imageFiles.Count;
-                listViewThumbnails.Invalidate();
-            }
-            finally
-            {
-                listViewThumbnails.EndUpdate();
-            }
+            // サムネイル一覧をクリア
+            imageThumbnailViewer1.ClearImages();
 
-            // 新しいフォルダーを表示したらスクロール位置を先頭へ戻す
-            if (_imageFiles.Count > 0)
-            {
-                ResetThumbnailScroll();
-            }
+            // スクロール位置を先頭へ戻す
+            ResetThumbnailScroll();
 
             // 画像がない
             if (_imageFiles.Count == 0)
@@ -1086,14 +1039,17 @@ namespace MyView
             StatusLabel1.Text = $"{_imageFiles.Count:N0} 枚の画像を読み込み中...";
             printMenu.Enabled = true;
 
-            // ListViewのレイアウトが終わってから開始
+            // ユーザーコントロールのレイアウトが終わってから開始
             try
             {
                 BeginInvoke(
                     new Action(
                         () =>
                         {
-                            if (IsDisposed || !IsHandleCreated || token.IsCancellationRequested || !IsCurrentGeneration(generation))
+                            if (IsDisposed ||
+                                !IsHandleCreated ||
+                                token.IsCancellationRequested ||
+                                !IsCurrentGeneration(generation))
                             {
                                 return;
                             }
@@ -1195,8 +1151,10 @@ namespace MyView
                 {
                     StatusLabel1.Text = $"サムネイル読み込み完了　{count:N0} 枚";
 
-                    listViewThumbnails.Invalidate();
-                    listViewThumbnails.Update();
+                    // サムネイル表示を更新
+                    imageThumbnailViewer1.Invalidate();
+                    imageThumbnailViewer1.Update();
+
                 }
             }
             catch (OperationCanceledException)
@@ -1229,9 +1187,12 @@ namespace MyView
         }
 
         // ============================================================
-        // ImageListへ一括追加
+        // サムネイルを一括追加
         // ============================================================
-        private async Task AddThumbnailBatchAsync(List<ThumbnailData> thumbnails, int generation, CancellationToken token)
+        private async Task AddThumbnailBatchAsync(
+            List<ThumbnailData> thumbnails,
+            int generation,
+            CancellationToken token)
         {
             if (thumbnails.Count == 0)
                 return;
@@ -1252,76 +1213,45 @@ namespace MyView
                 await InvokeAsync(
                     () =>
                     {
-                        try
+                        if (IsDisposed ||
+                            !IsCurrentGeneration(generation) ||
+                            token.IsCancellationRequested)
                         {
-                            if (IsDisposed || !IsCurrentGeneration(generation) || token.IsCancellationRequested)
-                            {
-                                return;
-                            }
-
-                            int firstImageIndex = _imageList.Images.Count;
-
-                            Image[] images = thumbnails.Select(x => x.Thumbnail).ToArray();
-
-                            listViewThumbnails.BeginUpdate();
-
-                            try
-                            {
-                                _imageList.Images.AddRange(images);
-
-                                ownershipTransferred = true;
-
-                                for (int i = 0; i < thumbnails.Count; i++)
-                                {
-                                    ThumbnailData data = thumbnails[i];
-
-                                    int imageListIndex = firstImageIndex + i;
-
-                                    // 元画像番号とImageList番号を対応付け
-                                    _thumbnailIndexMap[data.Index] = imageListIndex;
-
-                                    // imageThumbnailViewer にサムネイルを追加
-                                    Image thumbnailCopy = new Bitmap(_imageList.Images[imageListIndex]);
-
-                                    imageThumbnailViewer1.AddImage(
-                                        thumbnailCopy,
-                                        _imageFiles[data.Index]
-                                    );
-                                }
-
-                                /*
-                                for (int i = 0;
-                                     i < thumbnails.Count;
-                                     i++)
-                                {
-                                    ThumbnailData data = thumbnails[i];
-
-                                    _thumbnailIndexMap[data.Index] = firstImageIndex + i;
-                                }
-                                */
-
-
-                            }
-                            finally
-                            {
-                                listViewThumbnails.EndUpdate();
-                            }
-
-                            int processed = _thumbnailIndexMap.Count;
-
-                            StatusLabel1.Text =
-                                $"サムネイル読み込み中... " +
-                                $"{processed:N0} / " +
-                                $"{_imageFiles.Count:N0} 枚";
-
-                            // VirtualModeの再描画
-                            listViewThumbnails.Invalidate();
-                            listViewThumbnails.Update();
+                            return;
                         }
-                        catch (ObjectDisposedException)
+
+                        // ------------------------------------------------
+                        // imageThumbnailViewerへ直接追加
+                        // ------------------------------------------------
+                        foreach (ThumbnailData data in thumbnails)
                         {
-                            // 終了処理中は無視
+                            if (data.Index < 0 ||
+                                data.Index >= _imageFiles.Count)
+                            {
+                                continue;
+                            }
+
+                            imageThumbnailViewer1.AddImage(
+                                data.Thumbnail,
+                                _imageFiles[data.Index]);
                         }
+
+                        // 画像の所有権をimageThumbnailViewerへ移譲
+                        ownershipTransferred = true;
+
+                        // ------------------------------------------------
+                        // 読み込み状況を表示
+                        // ------------------------------------------------
+                        int processed = imageThumbnailViewer1.ImageCount;
+
+                        StatusLabel1.Text =
+                            $"サムネイル読み込み中... " +
+                            $"{processed:N0} / " +
+                            $"{_imageFiles.Count:N0} 枚";
+
+                        // 表示を更新
+                        imageThumbnailViewer1.Invalidate();
+                        imageThumbnailViewer1.Update();
                     });
             }
             catch
@@ -1337,54 +1267,9 @@ namespace MyView
             }
         }
 
-        // ============================================================
-        // VirtualMode
-        //
-        // ListViewから
-        // 「○番目の画像を表示したい」
-        // と要求されたときに呼ばれる。
-        // ============================================================
-
-        private void ListViewThumbnails_RetrieveVirtualItem(object? sender, RetrieveVirtualItemEventArgs e)
-        {
-            int index = e.ItemIndex;
-
-            if (index < 0 || index >= _imageFiles.Count)
-            {
-                e.Item = new ListViewItem();
-
-                return;
-            }
-
-            string filePath = _imageFiles[index];
-
-            string fileName = Path.GetFileName(filePath);
-
-            // --------------------------------------------------------
-            // ImageListの番号
-            //
-            // まだ生成されていなければ0番。
-            // 0番はプレースホルダー。
-            // --------------------------------------------------------
-
-            int imageIndex = 0;
-
-            if (_thumbnailIndexMap.TryGetValue(index, out int mappedImageIndex))
-            {
-                if (mappedImageIndex >= 0 && mappedImageIndex < _imageList.Images.Count)
-                {
-                    imageIndex = mappedImageIndex;
-                }
-            }
-
-            var item = new ListViewItem(fileName, imageIndex);
-
-            e.Item = item;
-        }
 
         // ============================================================
         // InvokeAsync
-        //
         // UIスレッドで処理を実行する。
         // ============================================================
 
@@ -1484,15 +1369,19 @@ namespace MyView
 
         // ============================================================
         // サムネイル作成本体
-        //
-        // MagicScalerを使用して高速に画像を縮小する。
+        // MagicScalerを使用して高速に画像を縮小する
         // ============================================================
-
         private Image? CreateThumbnail(string filePath, int width, int height)
         {
+            Bitmap? bitmap = null;
+
             try
             {
-                using var inputStream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                using var inputStream = new FileStream(
+                    filePath,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.Read);
 
                 using var outputStream = new MemoryStream();
 
@@ -1503,39 +1392,50 @@ namespace MyView
                     ResizeMode = CropScaleMode.Max
                 };
 
-                MagicImageProcessor.ProcessImage(inputStream, outputStream, settings);
+                MagicImageProcessor.ProcessImage(
+                    inputStream,
+                    outputStream,
+                    settings);
 
                 outputStream.Position = 0;
 
                 using var resizedImage = Image.FromStream(outputStream, false, false);
 
-                var bitmap = new Bitmap(width, height);
+                // アルファチャンネル付きBitmapを作成
+                bitmap = new Bitmap(
+                    width,
+                    height,
+                    System.Drawing.Imaging.PixelFormat.Format32bppArgb);
 
                 using (var g = Graphics.FromImage(bitmap))
                 {
-                    g.Clear(Color.White);
+                    // 背景を透明にする
+                    g.Clear(Color.Transparent);
 
-                    float scale = Math.Min((float)width / resizedImage.Width, (float)height / resizedImage.Height);
+                    float scale = Math.Min(
+                        (float)width / resizedImage.Width,
+                        (float)height / resizedImage.Height);
 
                     int drawWidth = (int)(resizedImage.Width * scale);
-
                     int drawHeight = (int)(resizedImage.Height * scale);
 
                     int x = (width - drawWidth) / 2;
-
                     int y = (height - drawHeight) / 2;
 
                     g.InterpolationMode = InterpolationMode.HighQualityBilinear;
 
                     g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
-                    g.DrawImage(resizedImage, new Rectangle(x, y, drawWidth, drawHeight));
+                    g.DrawImage(
+                        resizedImage,
+                        new Rectangle(x, y, drawWidth, drawHeight));
                 }
 
                 return bitmap;
             }
             catch
             {
+                bitmap?.Dispose();
                 return null;
             }
         }
@@ -1543,66 +1443,28 @@ namespace MyView
         // ============================================================
         // 画像表示をクリア
         // ============================================================
-
         private void ClearImages()
         {
-            // 新しいサムネイル表示もクリア
+            // サムネイルをクリア
             imageThumbnailViewer1.ClearImages();
 
-            _thumbnailIndexMap.Clear();
-            listViewThumbnails.BeginUpdate();
-
-            try
-            {
-                listViewThumbnails.VirtualListSize = 0;
-                listViewThumbnails.Invalidate();
-                _imageFiles.Clear();
-
-                // 現在のImageList設定を保存
-                Size imageSize = _imageList.ImageSize;
-                ColorDepth colorDepth = _imageList.ColorDepth;
-
-                // ListViewから古いImageListを外す
-                listViewThumbnails.LargeImageList = null;
-
-                // 古いImageListを破棄
-                ImageList oldImageList = _imageList;
-                oldImageList.Dispose();
-
-                // 新しいImageList
-                _imageList = new ImageList
-                {
-                    ImageSize = imageSize,
-                    ColorDepth = colorDepth
-                };
-
-                // プレースホルダー
-                _placeholderImage = CreatePlaceholder(imageSize.Width, imageSize.Height);
-
-                _imageList.Images.Add("placeholder", _placeholderImage);
-
-                // ListViewへ再設定
-                listViewThumbnails.LargeImageList = _imageList;
-            }
-            finally
-            {
-                listViewThumbnails.EndUpdate();
-            }
+            // 画像ファイル一覧をクリア
+            _imageFiles.Clear();
         }
 
         // ============================================================
         // サムネイルサイズ変更
         // ============================================================
 
-        private async void NumThumbnailSize_ValueChanged(object sender, EventArgs e)
+        private async void NumThumbnailSize_ValueChanged(object? sender, EventArgs e)
         {
             int newSize = (int)numThumbnailSize.Value;
 
             // 現在の読み込みをキャンセル
             _cts?.Cancel();
 
-            // ImageListサイズ変更
-            _imageList.ImageSize = new Size(newSize, newSize);
+            // サイズ変更
+            imageThumbnailViewer1.ThumbnailSize = newSize;
 
             // 一旦クリア
             ClearImages();
@@ -1666,7 +1528,6 @@ namespace MyView
         // ============================================================
         // 指定されたパスまでTreeViewを展開して探す
         // ============================================================
-
         private TreeNode? FindAndExpandTreeNode(string targetPath)
         {
             string fullPath;
@@ -1680,8 +1541,7 @@ namespace MyView
                 return null;
             }
 
-            string root =
-                Path.GetPathRoot(fullPath) ?? "";
+            string root = Path.GetPathRoot(fullPath) ?? "";
 
             if (string.IsNullOrEmpty(root))
                 return null;
@@ -1752,66 +1612,6 @@ namespace MyView
         }
 
         // ============================================================
-        // キー取得
-        // ============================================================
-        private void ListViewThumbnails_KeyDown(object sender, KeyEventArgs e)
-        {
-            // ↑↓←→キー
-            if (e.KeyCode == Keys.Up || e.KeyCode == Keys.Down || e.KeyCode == Keys.Left || e.KeyCode == Keys.Right)
-            {
-                // ListView自身に↑↓←→の処理をさせる
-                // その処理が終わったあとでForm3を同期する
-                BeginInvoke(new Action(() =>
-                {
-                    if (listViewThumbnails.SelectedIndices.Count == 0)
-                        return;
-
-                    int index = listViewThumbnails.SelectedIndices[0];
-
-                    if (index < 0 || index >= _imageFiles.Count)
-                    {
-                        return;
-                    }
-
-                    // 画像情報をlogTxtに表示
-                    string fullPath = _imageFiles[index];
-                    ShowImageInfo(fullPath);
-
-                    // Form3が開いていれば画像も変更
-                    if (_previewForm != null && !_previewForm.IsDisposed)
-                    {
-                        _previewForm.SetImage(_imageFiles[index]);
-                    }
-                }));
-
-                return;
-            }
-
-            // 数字キー取得
-            int number = e.KeyCode switch
-            {
-                Keys.D1 or Keys.NumPad1 => 1,
-                Keys.D2 or Keys.NumPad2 => 2,
-                Keys.D3 or Keys.NumPad3 => 3,
-                Keys.D4 or Keys.NumPad4 => 4,
-                Keys.D5 or Keys.NumPad5 => 5,
-                Keys.D6 or Keys.NumPad6 => 6,
-                Keys.D7 or Keys.NumPad7 => 7,
-                Keys.D8 or Keys.NumPad8 => 8,
-                Keys.D9 or Keys.NumPad9 => 9,
-                _ => 0
-            };
-
-            if (number == 0)
-                return;
-
-            e.Handled = true;
-            e.SuppressKeyPress = true;
-
-            CopyImageInfo(number);
-        }
-
-        // ============================================================
         // Form3から数字キーの情報取得を依頼されたとき
         // ============================================================
         public void ExecuteImageInfoKey(int number)
@@ -1824,12 +1624,14 @@ namespace MyView
         // ============================================================
         private void CopyImageInfo(int number)
         {
-            if (listViewThumbnails.SelectedIndices.Count == 0)
+            // imageThumbnailViewer の選択番号を取得
+            int selectedIndex = imageThumbnailViewer1.SelectedIndex;
+
+            if (selectedIndex < 0 ||
+                selectedIndex >= _imageFiles.Count)
             {
                 return;
             }
-
-            int selectedIndex = listViewThumbnails.SelectedIndices[0];
 
             if (selectedIndex < 0 || selectedIndex >= _imageFiles.Count)
             {
@@ -1991,138 +1793,6 @@ namespace MyView
         }
 
         // ============================================================
-        // サムネイルのマウス押下
-        // ============================================================
-        private void ListViewThumbnails_MouseDown(object? sender, MouseEventArgs e)
-        {
-
-            // 右クリック
-            if (e.Button == MouseButtons.Right)
-            {
-                ListViewItem? item = listViewThumbnails.GetItemAt(e.X, e.Y);
-
-                if (item == null)
-                {
-                    _dragIndex = -1;
-                    return;
-                }
-
-                item.Selected = true;
-                item.Focused = true;
-
-                return;
-            }
-
-            // 左クリック
-            if (e.Button != MouseButtons.Left)
-            {
-                _dragIndex = -1;
-                return;
-            }
-
-            _dragStartPoint = e.Location;
-            ListViewItem? dragitem = listViewThumbnails.GetItemAt(e.X, e.Y);
-            _dragIndex = dragitem?.Index ?? -1;
-
-            // 画像情報をlogTxtに表示
-            if (dragitem != null)
-            {
-                string fullPath = _imageFiles[_dragIndex];
-                ShowImageInfo(fullPath);
-
-                // Form3が開いていれば、クリックした画像に切り替える
-                if (_previewForm != null && !_previewForm.IsDisposed)
-                {
-                    // クリックした画像に切り替える
-                    _previewForm.SetImage(fullPath);
-
-                    // 最小化されていたら元のサイズに戻す
-                    if (_previewForm.WindowState == FormWindowState.Minimized)
-                    {
-                        // ウィンドウを最大化
-                        _previewForm.WindowState = FormWindowState.Maximized;
-                    }
-
-                    // Form3を前面に表示する
-                    if (!_previewForm.Visible)
-                    {
-                        _previewForm.Show(this);
-                    }
-
-                    _previewForm.Activate();
-                }
-
-                /*
-                if (_previewForm != null && !_previewForm.IsDisposed)
-                {
-                    _previewForm.SetImage(fullPath);
-                }
-                */
-            }
-        }
-
-        // ============================================================
-        // サムネイルのドラッグ実行
-        // ============================================================
-        private void ListViewThumbnails_MouseMove(object? sender, MouseEventArgs e)
-        {
-            if (e.Button != MouseButtons.Left)
-            {
-                return;
-            }
-
-            if (_dragIndex < 0 || _dragIndex >= _imageFiles.Count)
-            {
-                return;
-            }
-
-            Size dragSize = SystemInformation.DragSize;
-
-            Rectangle dragRect =
-                new Rectangle(
-                    _dragStartPoint.X -
-                        dragSize.Width / 2,
-                    _dragStartPoint.Y -
-                        dragSize.Height / 2,
-                    dragSize.Width,
-                    dragSize.Height);
-
-            if (dragRect.Contains(e.Location))
-            {
-                return;
-            }
-
-            string fullPath = _imageFiles[_dragIndex];
-
-            if (string.IsNullOrWhiteSpace(fullPath) || !File.Exists(fullPath))
-            {
-                return;
-            }
-
-            try
-            {
-                var data = new DataObject();
-
-                data.SetData(
-                    DataFormats.FileDrop,
-                    new string[]
-                    {
-                        fullPath
-                    });
-
-                listViewThumbnails.DoDragDrop(data, DragDropEffects.Copy);
-            }
-            catch (InvalidOperationException)
-            {
-                // 無視
-            }
-            finally
-            {
-                _dragIndex = -1;
-            }
-        }
-
-        // ============================================================
         // サムネイル画像クリックで画像情報をlogTxtに表示
         // ============================================================
         private void ShowImageInfo(string filePath)
@@ -2162,18 +1832,23 @@ namespace MyView
         // ============================================================
         // コンテキストメニュー表示前
         // ============================================================
-
         private void ConMenu1_Opening(object? sender, System.ComponentModel.CancelEventArgs e)
         {
-            Point point = listViewThumbnails.PointToClient(Cursor.Position);
+            // マウス位置をimageThumbnailViewerの座標に変換
+            Point point = imageThumbnailViewer1.PointToClient(Cursor.Position);
 
-            ListViewItem? item = listViewThumbnails.GetItemAt(point.X, point.Y);
+            // マウス位置のサムネイル番号を取得
+            int index = imageThumbnailViewer1.GetThumbnailIndexAt(point);
 
-            if (item == null)
+            // 画像がない場所ならメニューを表示しない
+            if (index < 0)
             {
                 e.Cancel = true;
                 return;
             }
+
+            // 右クリックした画像を選択
+            imageThumbnailViewer1.SelectImage(index, false);
         }
 
         // ============================================================
@@ -2246,48 +1921,6 @@ namespace MyView
         }
 
         // ============================================================
-        // サムネイルをダブルクリック
-        // ============================================================
-        private void ListViewThumbnails_DoubleClick(object? sender, EventArgs e)
-        {
-            if (listViewThumbnails.SelectedIndices.Count == 0)
-            {
-                return;
-            }
-
-            int index = listViewThumbnails.SelectedIndices[0];
-
-            if (index < 0 || index >= _imageFiles.Count)
-            {
-                return;
-            }
-
-            string fullPath = _imageFiles[index];
-
-            if (string.IsNullOrEmpty(fullPath))
-                return;
-
-            if (!File.Exists(fullPath))
-                return;
-
-            // Form3がすでに開いているか
-            if (_previewForm == null || _previewForm.IsDisposed)
-            {
-                _previewForm = new Form3(fullPath);
-                _previewForm.FormClosed += PreviewForm_FormClosed;
-                _previewForm.ImageChanged += PreviewForm_ImageChanged;
-                _previewForm.Show(this);
-
-                //SetForm3(_previewForm);
-            }
-            else
-            {
-                _previewForm.SetImage(fullPath);
-                _previewForm.Activate();
-            }
-        }
-
-        // ============================================================
         // Form3が閉じられた
         // ============================================================
         private void PreviewForm_FormClosed(object? sender, FormClosedEventArgs e)
@@ -2311,6 +1944,9 @@ namespace MyView
 
                     File.WriteAllText(LastFolderFilePath, selectedPath);
                 }
+
+                // サムネイルサイズを保存
+                SaveThumbnailSizeSetting();
             }
             catch
             {
@@ -2322,12 +1958,8 @@ namespace MyView
             Interlocked.Increment(ref _loadGeneration);
             _cts?.Cancel();
             _cts?.Dispose();
+            _cts = null;
 
-            // ImageListをListViewから外す
-            listViewThumbnails.LargeImageList = null;
-
-            // ImageListを破棄
-            _imageList.Dispose();
             base.OnFormClosed(e);
         }
 
@@ -2509,67 +2141,6 @@ namespace MyView
         }
 
         // ============================================================
-        // listViewThumbnailsへファイルをドロップした時にパスを取得して
-        // そのフォルダのサムネイルを表示する
-        // ============================================================
-        private void listViewThumbnails_DragDrop(object sender, DragEventArgs e)
-        {
-            try
-            {
-                // ドロップされたファイル・フォルダのパス一覧を取得
-                if (e.Data?.GetData(DataFormats.FileDrop) is string[] paths)
-                {
-                    foreach (string droppedPath in paths)
-                    {
-                        string targetFolderPath = "";
-
-                        // ディレクトリ（フォルダ）かどうかを判定
-                        if (Directory.Exists(droppedPath))
-                        {
-                            // フォルダがドロップされた場合は、そのフォルダのパスをそのまま使う
-                            targetFolderPath = droppedPath;
-                        }
-                        else if (File.Exists(droppedPath))
-                        {
-                            // ファイルがドロップされた場合は、親フォルダのパスを取得する
-                            targetFolderPath = Path.GetDirectoryName(droppedPath) ?? "";
-                        }
-                        else
-                        {
-                            continue; // どちらでもなければスキップ
-                        }
-
-                        //logTxt.Text = "ファイルがドロップされました(パス取得):" + Environment.NewLine + targetFolderPath;
-                        pathTxt.Text = targetFolderPath;
-
-                        // KeyDown イベントを Enter キーが押された前提で手動実行する
-                        PathTxt_KeyDown(pathTxt, new KeyEventArgs(Keys.Enter));
-                    }
-                }
-
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"エラー: {ex.Message}", "エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        // ============================================================
-        // listViewThumbnailsへドロップを許可するカーソル表示にする
-        // ============================================================
-        private void listViewThumbnails_DragEnter(object sender, DragEventArgs e)
-        {
-            if (e.Data?.GetDataPresent(DataFormats.FileDrop) == true)
-            {
-                e.Effect = DragDropEffects.Copy; // ドロップを許可するカーソル表示にする
-            }
-            else
-            {
-                e.Effect = DragDropEffects.None;
-            }
-        }
-
-        // ============================================================
         // 一覧印刷フォームを開く
         // ============================================================
         private void printMenu_Click(object sender, EventArgs e)
@@ -2596,65 +2167,24 @@ namespace MyView
             if (string.IsNullOrEmpty(imagePath))
                 return;
 
-            int index =
-                _imageFiles.FindIndex(
-                    file => string.Equals(
-                        file,
-                        imagePath,
-                        StringComparison.OrdinalIgnoreCase));
+            int index = _imageFiles.FindIndex(
+                file => string.Equals(
+                    file,
+                    imagePath,
+                    StringComparison.OrdinalIgnoreCase));
 
-            if (index < 0)
+            if (index < 0 || index >= _imageFiles.Count)
                 return;
 
-            if (index >= listViewThumbnails.VirtualListSize)
+            if (index >= imageThumbnailViewer1.ImageCount)
                 return;
-
-            // ListViewの選択を変更
-            listViewThumbnails.SelectedIndices.Clear();
-            listViewThumbnails.SelectedIndices.Add(index);
-
-            // ListViewの選択画像を画面内に表示
-            listViewThumbnails.EnsureVisible(index);
 
             // imageThumbnailViewerの選択状態とスクロール位置を同期
-            imageThumbnailViewer1.SelectImage(index);
+            imageThumbnailViewer1.SelectImage(index, true);
 
             // 画像情報を表示
-            string fullPath = _imageFiles[index];
-            ShowImageInfo(fullPath);
+            ShowImageInfo(_imageFiles[index]);
         }
-
-        /*
-        private void PreviewForm_ImageChanged(string imagePath)
-        {
-            if (string.IsNullOrEmpty(imagePath))
-                return;
-
-            int index =
-                _imageFiles.FindIndex(
-                    file => string.Equals(
-                        file,
-                        imagePath,
-                        StringComparison.OrdinalIgnoreCase));
-
-            if (index < 0)
-                return;
-
-            if (index >= listViewThumbnails.VirtualListSize)
-                return;
-
-            // Form1の選択を変更
-            listViewThumbnails.SelectedIndices.Clear();
-            listViewThumbnails.SelectedIndices.Add(index);
-
-            // 選択画像を画面内に表示
-            listViewThumbnails.EnsureVisible(index);
-
-            // 画像情報をlogTxtに表示
-            string fullPath = _imageFiles[index];
-            ShowImageInfo(fullPath);
-        }
-        */
 
         // ============================================================
         // splitContainer1.Panel1(左パネル)と情報ボックスのメニュー状態を更新
@@ -2664,7 +2194,6 @@ namespace MyView
             foldertreeMenu.Checked = !splitContainer1.Panel1Collapsed;
             infoboxMenu.Checked = !splitContainer2.Panel2Collapsed;
         }
-
 
         // ============================================================
         // フォルダーツリーの表示・非表示を切り替える
@@ -2903,9 +2432,8 @@ namespace MyView
             else if (e.Node == hoverNode)
             {
                 // ホバー色(薄いグレー)
-                //backColor = Color.FromArgb(230, 240, 250);
+                //backColor = Color.Gray;
                 backColor = Color.FromArgb(200, 200, 200);
-                //backColor = Color.FromArgb(63, 63, 65);
 
             }
             // 選択もホバーもしてない
@@ -2921,17 +2449,6 @@ namespace MyView
                 // 塗り潰し
                 g.FillRectangle(backBrush, rowRect);
 
-                /*
-                //矩形塗り開始(右端まで塗る)
-                // ブラシ、x座標、Y座標、幅、高さ を指定
-                g.FillRectangle(
-                    backBrush, // 使うブラシ(背景色)
-                    0, // x座標(左端から塗る)
-                    e.Bounds.Top, // y座標(今描画しているフォルダの上端)
-                    treeViewFolders.Width, // 幅(TreeViewの全幅)
-                    treeViewFolders.ItemHeight // 高さ(TreeViewの全高)
-                    );
-                */
             }
 
             // 選択中の場合は枠線を描画
@@ -3172,32 +2689,6 @@ namespace MyView
                 node.Expand();
             }
 
-            /*
-            TreeNode? node = treeViewFolders.GetNodeAt(e.Location);
-
-            if (node == null)
-                return;
-
-            // 対象ノードを選択
-            treeViewFolders.SelectedNode = node;
-
-            // 左ボタンのダブルクリックか確認
-            if (e.Button == MouseButtons.Left && e.Clicks == 2)
-            {
-                // 子ノードがある場合だけ展開・折りたたみ
-                if (node.Nodes.Count > 0)
-                {
-                    if (node.IsExpanded)
-                    {
-                        node.Collapse();
-                    }
-                    else
-                    {
-                        node.Expand();
-                    }
-                }
-            }
-            */
         }
 
         // ============================================================
@@ -3308,9 +2799,7 @@ namespace MyView
         // ============================================================
         // imageThumbnailViewer で画像が選択された
         // ============================================================
-        private void ImageThumbnailViewer1_ImageSelected(
-            object? sender,
-            ThumbnailSelectedEventArgs e)
+        private void ImageThumbnailViewer1_ImageSelected(object? sender, ThumbnailSelectedEventArgs e)
         {
             if (string.IsNullOrEmpty(e.FilePath))
                 return;
@@ -3321,16 +2810,11 @@ namespace MyView
                     e.FilePath,
                     StringComparison.OrdinalIgnoreCase));
 
-            if (index < 0)
+            if (index < 0 || index >= _imageFiles.Count)
                 return;
 
-            if (index >= listViewThumbnails.VirtualListSize)
+            if (index >= imageThumbnailViewer1.ImageCount)
                 return;
-
-            // ListViewの選択状態を同期
-            listViewThumbnails.SelectedIndices.Clear();
-            listViewThumbnails.SelectedIndices.Add(index);
-            listViewThumbnails.Invalidate();
 
             // 画像情報を表示
             ShowImageInfo(_imageFiles[index]);
@@ -3339,55 +2823,21 @@ namespace MyView
             if (_previewForm != null && !_previewForm.IsDisposed)
             {
                 _previewForm.SetImage(_imageFiles[index]);
+
+                if (_previewForm.WindowState == FormWindowState.Minimized)
+                    _previewForm.WindowState = FormWindowState.Maximized;
+
+                if (!_previewForm.Visible)
+                    _previewForm.Show(this);
+
+                _previewForm.Activate();
             }
         }
-
-        /*
-        private void ImageThumbnailViewer1_ImageSelected(
-            object? sender,
-            ThumbnailSelectedEventArgs e)
-        {
-            if (string.IsNullOrEmpty(e.FilePath))
-                return;
-
-            // --------------------------------------------------------
-            // ファイルパスからForm1側の画像番号を検索
-            // --------------------------------------------------------
-            int index = _imageFiles.FindIndex(
-                file => string.Equals(
-                    file,
-                    e.FilePath,
-                    StringComparison.OrdinalIgnoreCase));
-
-            if (index < 0)
-                return;
-
-            if (index >= listViewThumbnails.VirtualListSize)
-                return;
-
-            // --------------------------------------------------------
-            // ListViewの選択状態を同期
-            // --------------------------------------------------------
-            listViewThumbnails.SelectedIndices.Clear();
-
-            listViewThumbnails.SelectedIndices.Add(index);
-
-            // ListViewの選択表示を更新
-            listViewThumbnails.Invalidate();
-
-            // --------------------------------------------------------
-            // 画像情報を更新
-            // --------------------------------------------------------
-            ShowImageInfo(_imageFiles[index]);
-        }
-        */
 
         // ============================================================
         // imageThumbnailViewer で画像がダブルクリックされた
         // ============================================================
-        private void ImageThumbnailViewer1_ImageDoubleClicked(
-            object? sender,
-            ThumbnailSelectedEventArgs e)
+        private void ImageThumbnailViewer1_ImageDoubleClicked(object? sender, ThumbnailSelectedEventArgs e)
         {
             if (string.IsNullOrEmpty(e.FilePath))
                 return;
@@ -3399,23 +2849,129 @@ namespace MyView
                     e.FilePath,
                     StringComparison.OrdinalIgnoreCase));
 
-            if (index < 0)
+            if (index < 0 || index >= imageThumbnailViewer1.ImageCount)
                 return;
 
-            if (index >= listViewThumbnails.VirtualListSize)
+            // 選択状態と表示位置を同期
+            imageThumbnailViewer1.SelectImage(index, true);
+
+            // Form3で画像を表示
+            OpenImageInPreview(e.FilePath);
+        }
+
+        // ============================================================
+        // imageThumbnailViewer のキー取得
+        // ============================================================
+        private void ImageThumbnailViewer1_KeyDown(object? sender, KeyEventArgs e)
+        {
+            // 矢印キーは imageThumbnailViewer 側で処理する
+            // 選択変更イベントから画像情報とForm3も同期される
+            if (e.KeyCode == Keys.Up ||
+                e.KeyCode == Keys.Down ||
+                e.KeyCode == Keys.Left ||
+                e.KeyCode == Keys.Right)
+            {
+                return;
+            }
+
+            // 数字キー取得
+            int number = e.KeyCode switch
+            {
+                Keys.D1 or Keys.NumPad1 => 1,
+                Keys.D2 or Keys.NumPad2 => 2,
+                Keys.D3 or Keys.NumPad3 => 3,
+                Keys.D4 or Keys.NumPad4 => 4,
+                Keys.D5 or Keys.NumPad5 => 5,
+                Keys.D6 or Keys.NumPad6 => 6,
+                Keys.D7 or Keys.NumPad7 => 7,
+                Keys.D8 or Keys.NumPad8 => 8,
+                Keys.D9 or Keys.NumPad9 => 9,
+                _ => 0
+            };
+
+            if (number == 0)
                 return;
 
-            // ListViewの選択状態を同期
-            listViewThumbnails.SelectedIndices.Clear();
-            listViewThumbnails.SelectedIndices.Add(index);
+            e.Handled = true;
+            e.SuppressKeyPress = true;
 
-            // ListViewの表示位置を合わせる
-            listViewThumbnails.EnsureVisible(index);
+            CopyImageInfo(number);
+        }
 
-            // 既存のForm3起動処理を呼び出す
-            ListViewThumbnails_DoubleClick(
-                listViewThumbnails,
-                EventArgs.Empty);
+        // ============================================================
+        // imageThumbnailViewerへファイル・フォルダをドロップしたとき
+        // ============================================================
+        private void ImageThumbnailViewer1_FileDropped(object? sender, DragEventArgs e)
+        {
+            try
+            {
+                // ドロップされたファイル・フォルダのパス一覧を取得
+                if (e.Data?.GetData(DataFormats.FileDrop) is string[] paths)
+                {
+                    foreach (string droppedPath in paths)
+                    {
+                        string targetFolderPath = "";
+
+                        // フォルダかどうかを判定
+                        if (Directory.Exists(droppedPath))
+                        {
+                            targetFolderPath = droppedPath;
+                        }
+                        else if (File.Exists(droppedPath))
+                        {
+                            targetFolderPath = Path.GetDirectoryName(droppedPath) ?? "";
+                        }
+                        else
+                        {
+                            continue;
+                        }
+
+                        if (string.IsNullOrEmpty(targetFolderPath))
+                            continue;
+
+                        pathTxt.Text = targetFolderPath;
+
+                        // Enterキーが押された前提でフォルダ読み込み処理を実行
+                        PathTxt_KeyDown(pathTxt, new KeyEventArgs(Keys.Enter));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"エラー: {ex.Message}",
+                    "エラー",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        // ============================================================
+        // Form3で画像を表示
+        // ============================================================
+        private void OpenImageInPreview(string fullPath)
+        {
+            if (string.IsNullOrWhiteSpace(fullPath))
+                return;
+
+            if (!File.Exists(fullPath))
+                return;
+
+            // Form3がすでに開いているか
+            if (_previewForm == null || _previewForm.IsDisposed)
+            {
+                _previewForm = new Form3(fullPath);
+
+                _previewForm.FormClosed += PreviewForm_FormClosed;
+                _previewForm.ImageChanged += PreviewForm_ImageChanged;
+
+                _previewForm.Show(this);
+            }
+            else
+            {
+                _previewForm.SetImage(fullPath);
+                _previewForm.Activate();
+            }
         }
     }
 }

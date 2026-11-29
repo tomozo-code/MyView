@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Header;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.TrackBar;
 
@@ -52,10 +53,166 @@ namespace MyView
         // ファイル名表示領域
         private const int TextHeight = 36;
 
-        // 選択色
-        private readonly Color _selectedColor = Color.CornflowerBlue;
-        // マウスホバー色
-        private readonly Color _hoverColor = Color.Gray;
+        // ファイル名表示用ToolTip
+        private readonly System.Windows.Forms.ToolTip _thumbnailToolTip =
+            new System.Windows.Forms.ToolTip
+            {
+                // ツールチップが表示されてから消えるまでの時間(10秒)
+                AutoPopDelay = 10000,
+                // マウスをサムネイルに乗せてから、ツールチップが表示されるまでの待ち時間(0.5秒)
+                InitialDelay = 500,
+                // 一度ツールチップが表示された後、
+                // 別の場所にマウスを移動して、次のツールチップを表示するまでの待ち時間(0.1秒)
+                ReshowDelay = 100,
+                ShowAlways = true
+            };
+
+        // ============================================================
+        // マウス押下時の処理
+        // ============================================================
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+
+            // フォーカスを取得
+            Focus();
+
+            if (e.Button != MouseButtons.Left)
+                return;
+
+            if (_items.Count == 0)
+                return;
+
+            int cellWidth = _thumbnailSize + ItemPadding;
+            int cellHeight = _thumbnailSize + TextHeight + ItemPadding;
+
+            // スクロール位置を考慮して座標を補正
+            int x = e.X - AutoScrollPosition.X - ItemPadding;
+            int y = e.Y - AutoScrollPosition.Y - ItemPadding;
+
+            if (x < 0 || y < 0)
+                return;
+
+            int columns = GetColumnCount();
+
+            int col = x / cellWidth;
+            int row = y / cellHeight;
+
+            if (col >= columns)
+                return;
+
+            // セル内の画像・ファイル名領域以外は無視
+            if (x % cellWidth >= _thumbnailSize)
+                return;
+
+            if (y % cellHeight >= _thumbnailSize + TextHeight)
+                return;
+
+            int index = row * columns + col;
+
+            if (index < 0 || index >= _items.Count)
+                return;
+
+            // ドラッグ開始位置を記録
+            _dragIndex = index;
+            _dragStartPoint = e.Location;
+
+            // 選択状態を更新
+            SelectImage(index);
+        }
+
+        // ============================================================
+        // 矢印キーを入力キーとして扱う
+        // ============================================================
+        protected override bool IsInputKey(Keys keyData)
+        {
+            switch (keyData & Keys.KeyCode)
+            {
+                case Keys.Left:
+                case Keys.Right:
+                case Keys.Up:
+                case Keys.Down:
+                    return true;
+            }
+
+            return base.IsInputKey(keyData);
+        }
+
+        // ============================================================
+        // ファイル・フォルダのドロップイベント
+        // ============================================================
+        public event DragEventHandler? FileDropped;
+
+        // ============================================================
+        // サムネイルのドラッグ管理
+        // ============================================================
+        private int _dragIndex = -1;
+        private Point _dragStartPoint;
+
+        // ============================================================
+        // 表示色
+        // ============================================================
+
+        // 選択時の背景色（写真の余白部分）
+        private Color _selectedBackColor = Color.SkyBlue;
+        //private Color _selectedBackColor = Color.FromArgb(220, 235, 255);
+
+        // 選択時の枠線色
+        private Color _selectedColor =  Color.RoyalBlue;
+
+        // マウスホバー時の背景色
+        //private Color _hoverColor = Color.Gray;
+        private Color _hoverColor = Color.DimGray;
+        //private Color _hoverColor = Color.FromArgb(235, 240, 245);
+
+        // ============================================================
+        // 選択時の背景色
+        // ============================================================
+        [Category("表示")]
+        [Description("選択中のサムネイルの背景色")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public Color SelectedBackColor
+        {
+            get => _selectedBackColor;
+            set
+            {
+                _selectedBackColor = value;
+                Invalidate();
+            }
+        }
+
+        // ============================================================
+        // 選択時の枠線色
+        // ============================================================
+        [Category("表示")]
+        [Description("選択中のサムネイルの枠線色")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public Color SelectedBorderColor
+        {
+            get => _selectedColor;
+            set
+            {
+                _selectedColor = value;
+                Invalidate();
+            }
+        }
+
+        // ============================================================
+        // マウスホバー時の背景色
+        // ============================================================
+        [Category("表示")]
+        [Description("マウスホバー中のサムネイルの背景色")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public Color HoverBackColor
+        {
+            get => _hoverColor;
+            set
+            {
+                _hoverColor = value;
+                Invalidate();
+            }
+        }
+
 
         // ============================================================
         // コンストラクタ
@@ -74,9 +231,14 @@ namespace MyView
                 ControlStyles.UserPaint |
                 ControlStyles.OptimizedDoubleBuffer |
                 ControlStyles.StandardClick |
-                ControlStyles.StandardDoubleClick ,
+                ControlStyles.StandardDoubleClick |
+                ControlStyles.Selectable,
                 true);
 
+            TabStop = true;
+
+            // ドラッグ＆ドロップを許可
+            AllowDrop = true;
 
         }
 
@@ -90,10 +252,10 @@ namespace MyView
 
             set
             {
-                if (value < 64 || value > 1024)
+                if (value < 64 || value > 512)
                     throw new ArgumentOutOfRangeException(
                         nameof(value),
-                        "サムネイルサイズは64～1024で指定してください。");
+                        "サムネイルサイズは64～512で指定してください。");
 
                 if (_thumbnailSize == value)
                     return;
@@ -239,6 +401,47 @@ namespace MyView
         }
 
         // ============================================================
+        // マウス座標からサムネイル番号を取得
+        // ============================================================
+        public int GetThumbnailIndexAt(Point point)
+        {
+            if (_items.Count == 0)
+                return -1;
+
+            int cellWidth = _thumbnailSize + ItemPadding;
+            int cellHeight = _thumbnailSize + TextHeight + ItemPadding;
+
+            // スクロール位置を考慮して座標を補正
+            int x = point.X - AutoScrollPosition.X - ItemPadding;
+            int y = point.Y - AutoScrollPosition.Y - ItemPadding;
+
+            if (x < 0 || y < 0)
+                return -1;
+
+            int columns = GetColumnCount();
+
+            int col = x / cellWidth;
+            int row = y / cellHeight;
+
+            if (col >= columns)
+                return -1;
+
+            // セル内の画像・ファイル名領域以外は無視
+            if (x % cellWidth >= _thumbnailSize)
+                return -1;
+
+            if (y % cellHeight >= _thumbnailSize + TextHeight)
+                return -1;
+
+            int index = row * columns + col;
+
+            if (index < 0 || index >= _items.Count)
+                return -1;
+
+            return index;
+        }
+
+        // ============================================================
         // スクロール領域の更新
         // ============================================================
         private void UpdateScrollArea()
@@ -294,6 +497,7 @@ namespace MyView
                 int row = i / columns;
                 int col = i % columns;
 
+
                 Rectangle itemRect = new Rectangle(
                     startX + ItemPadding + col * cellWidth,
                     startY + ItemPadding + row * cellHeight,
@@ -304,71 +508,115 @@ namespace MyView
                 if (!e.ClipRectangle.IntersectsWith(itemRect))
                     continue;
 
-                // 選択背景
+                // ========================================================
+                // サムネイル
+                // ========================================================
+                // 画像の表示領域（正方形）
+                Rectangle imageBounds = new Rectangle(
+                    itemRect.X - 4,
+                    itemRect.Y - 4,
+                    _thumbnailSize + 8,
+                    _thumbnailSize + 8);
+
+                // 選択・ホバー背景
                 if (i == _selectedIndex)
                 {
-                    /*
-                    using SolidBrush selectedBrush =
-                        new SolidBrush(Color.LightSkyBlue);
-
-                    g.FillRectangle(selectedBrush, itemRect);
-                    */
-
-                    // 選択されたアイテム全体の背景を塗り潰す
-                    // アルファ値「50」を指定して、半透明に
-                    /*
-                    using (SolidBrush bgBrush = new SolidBrush(Color.FromArgb(50, _selectedColor)))
+                    // 選択中：写真の余白部分を選択色で塗る
+                    using (SolidBrush brush =
+                        new SolidBrush(_selectedBackColor))
                     {
-                        g.FillRectangle(bgBrush, itemRect.X - 6, itemRect.Y - 6, _thumbnailSize + 12, _thumbnailSize + 12);
-                    }
-                    */
-
-                    // 選択枠：太めのモダンなアクセント線
-                    using (Pen p = new Pen(_selectedColor, 5))
-                    {
-                        g.DrawRectangle(p, itemRect.X - 4, itemRect.Y - 4, _thumbnailSize + 8, _thumbnailSize + 8);
+                        g.FillRectangle(brush, imageBounds);
                     }
                 }
-
+                else if (i == _hoveredIndex)
+                {
+                    // ホバー中：写真の余白部分をホバー色で塗る
+                    using (SolidBrush brush =
+                        new SolidBrush(_hoverColor))
+                    {
+                        g.FillRectangle(brush, imageBounds);
+                    }
+                }
 
                 // 画像
                 Image image = _items[i].Thumbnail;
 
                 Rectangle imageRect = GetImageRectangle(
                     image,
-                    new Rectangle(
-                        itemRect.X,
-                        itemRect.Y,
-                        _thumbnailSize,
-                        _thumbnailSize));
+                    imageBounds);
 
                 g.DrawImage(image, imageRect);
 
+                // ========================================================
                 // ファイル名
-                string fileName = Path.GetFileName(
-                    _items[i].FilePath);
+                // ========================================================
+                string fileName = Path.GetFileName(_items[i].FilePath);
 
                 Rectangle textRect = new Rectangle(
-                    itemRect.X,
+                    itemRect.X - 4,
                     itemRect.Y + _thumbnailSize + 3,
-                    _thumbnailSize,
-                    TextHeight - 3);
+                    _thumbnailSize + 8,
+                    TextHeight);
+
+                // 背景色・文字色・フォント
+                Color backColor = Color.Transparent;
+                Color foreColor = Color.Black;
+                FontStyle fontStyle = FontStyle.Regular;
+
+                if (i == _selectedIndex)
+                {
+                    // 選択中
+                    backColor = _selectedBackColor;
+                    foreColor = Color.Black;
+                    fontStyle = FontStyle.Bold;
+                }
+                else if (i == _hoveredIndex)
+                {
+                    // ホバー中
+                    backColor = _hoverColor;
+                    foreColor = Color.Black;
+                }
+
+                // 背景描画
+                if (backColor != Color.Transparent)
+                {
+                    using SolidBrush backBrush = new SolidBrush(backColor);
+                    g.FillRectangle(backBrush, textRect);
+                }
+
+                // 文字描画
+                using Font textFont = new Font(font, fontStyle);
+                using SolidBrush textBrush = new SolidBrush(foreColor);
 
                 g.DrawString(
                     fileName,
-                    font,
-                    Brushes.Black,
+                    textFont,
+                    textBrush,
                     textRect,
                     format);
+
+                // ========================================================
+                // 選択枠（写真＋ファイル名）
+                // ========================================================
+                if (i == _selectedIndex)
+                {
+                    using (Pen p = new Pen(_selectedColor, 3))
+                    {
+                        g.DrawRectangle(
+                            p,
+                            itemRect.X - 4,
+                            itemRect.Y - 4,
+                            _thumbnailSize + 8,
+                            _thumbnailSize + TextHeight + 8);
+                    }
+                }
             }
         }
 
         // ============================================================
         // 画像の縦横比を維持した表示領域
         // ============================================================
-        private Rectangle GetImageRectangle(
-            Image image,
-            Rectangle bounds)
+        private Rectangle GetImageRectangle(Image image, Rectangle bounds)
         {
             float scale = Math.Min(
                 (float)bounds.Width / image.Width,
@@ -382,6 +630,257 @@ namespace MyView
 
             return new Rectangle(x, y, width, height);
         }
+
+
+        // ============================================================
+        // キーボード操作
+        // ============================================================
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+
+            if (_items.Count == 0)
+                return;
+
+            // 矢印キー以外は通常処理
+            if (e.KeyCode != Keys.Left &&
+                e.KeyCode != Keys.Right &&
+                e.KeyCode != Keys.Up &&
+                e.KeyCode != Keys.Down)
+            {
+                return;
+            }
+
+            // 現在の選択位置
+            int currentIndex = _selectedIndex;
+
+            // 未選択の場合は最初の画像を選択
+            if (currentIndex < 0 || currentIndex >= _items.Count)
+            {
+                currentIndex = 0;
+            }
+
+            int columns = GetColumnCount();
+
+            int nextIndex = currentIndex;
+
+            switch (e.KeyCode)
+            {
+                case Keys.Left:
+                    // 左へ
+                    if (currentIndex > 0)
+                        nextIndex = currentIndex - 1;
+                    break;
+
+                case Keys.Right:
+                    // 右へ
+                    if (currentIndex < _items.Count - 1)
+                        nextIndex = currentIndex + 1;
+                    break;
+
+                case Keys.Up:
+                    // 上へ
+                    if (currentIndex - columns >= 0)
+                        nextIndex = currentIndex - columns;
+                    break;
+
+                case Keys.Down:
+                    // 下へ
+                    if (currentIndex + columns < _items.Count)
+                        nextIndex = currentIndex + columns;
+                    break;
+            }
+
+            // 選択位置が変わった場合
+            if (nextIndex != _selectedIndex)
+            {
+                // 選択状態を変更して画面内へスクロール
+                SelectImage(nextIndex, true);
+
+                // Form1へ選択変更を通知
+                ImageSelected?.Invoke(
+                    this,
+                    new ThumbnailSelectedEventArgs(
+                        nextIndex,
+                        _items[nextIndex].FilePath));
+            }
+
+            // 矢印キーの標準処理を抑制
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+        }
+
+
+
+        // ============================================================
+        // マウス移動・サムネイルのドラッグ実行
+        // ============================================================
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+
+            // --------------------------------------------------------
+            // ① サムネイルのドラッグ処理
+            // --------------------------------------------------------
+            if (e.Button == MouseButtons.Left)
+            {
+                if (_dragIndex >= 0 && _dragIndex < _items.Count)
+                {
+                    Size dragSize = SystemInformation.DragSize;
+
+                    Rectangle dragRect = new Rectangle(
+                        _dragStartPoint.X - dragSize.Width / 2,
+                        _dragStartPoint.Y - dragSize.Height / 2,
+                        dragSize.Width,
+                        dragSize.Height);
+
+                    // ドラッグ開始位置から一定距離を超えたか確認
+                    if (!dragRect.Contains(e.Location))
+                    {
+                        string fullPath = _items[_dragIndex].FilePath;
+
+                        if (!string.IsNullOrWhiteSpace(fullPath) &&
+                            File.Exists(fullPath))
+                        {
+                            try
+                            {
+                                var data = new DataObject();
+
+                                data.SetData(
+                                    DataFormats.FileDrop,
+                                    new string[] { fullPath });
+
+                                DoDragDrop(data, DragDropEffects.Copy);
+                            }
+                            catch (InvalidOperationException)
+                            {
+                                // 無視
+                            }
+                            finally
+                            {
+                                _dragIndex = -1;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // --------------------------------------------------------
+            // ② マウスホバー処理
+            // --------------------------------------------------------
+            int newIndex = GetThumbnailIndexAt(e.Location);
+
+            // ホバー対象が変わった場合だけ処理
+            if (_hoveredIndex != newIndex)
+            {
+                _hoveredIndex = newIndex;
+
+                // ファイル名をToolTipに表示
+                if (newIndex >= 0 && newIndex < _items.Count)
+                {
+                    string fileName = Path.GetFileName(
+                        _items[newIndex].FilePath);
+
+                    _thumbnailToolTip.SetToolTip(this, fileName);
+                }
+                else
+                {
+                    _thumbnailToolTip.SetToolTip(this, string.Empty);
+                }
+
+                Invalidate();
+            }
+
+            /*
+            // --------------------------------------------------------
+            // ② マウスホバー処理（既存処理）
+            // --------------------------------------------------------
+            int newIndex = -1;
+
+            if (_items.Count > 0)
+            {
+                int cellWidth = _thumbnailSize + ItemPadding;
+                int cellHeight = _thumbnailSize + TextHeight + ItemPadding;
+
+                // スクロール位置を考慮
+                int x = e.X - AutoScrollPosition.X - ItemPadding;
+                int y = e.Y - AutoScrollPosition.Y - ItemPadding;
+
+                if (x >= 0 && y >= 0)
+                {
+                    int columns = GetColumnCount();
+
+                    int col = x / cellWidth;
+                    int row = y / cellHeight;
+
+                    if (col < columns)
+                    {
+                        // セル内の画像・ファイル名領域か確認
+                        if (x % cellWidth < _thumbnailSize &&
+                            y % cellHeight < _thumbnailSize + TextHeight)
+                        {
+                            int index = row * columns + col;
+
+                            if (index >= 0 && index < _items.Count)
+                            {
+                                newIndex = index;
+                            }
+                        }
+                    }
+                }
+            }
+            */
+
+            // ホバー対象が変わった場合だけ再描画
+            if (_hoveredIndex != newIndex)
+            {
+                _hoveredIndex = newIndex;
+                Invalidate();
+            }
+        }
+
+
+        // ============================================================
+        // マウスがコントロールから離れたとき
+        // ============================================================
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+
+            if (_hoveredIndex != -1)
+            {
+                _hoveredIndex = -1;
+                Invalidate();
+            }
+
+            _thumbnailToolTip.SetToolTip(this, string.Empty);
+        }
+        /*
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+
+            if (_hoveredIndex != -1)
+            {
+                _hoveredIndex = -1;
+                Invalidate();
+            }
+        }
+        */
+
+        // ============================================================
+        // マウスボタンを離したとき
+        // ============================================================
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+
+            if (e.Button == MouseButtons.Left)
+            {
+                _dragIndex = -1;
+            }
+        }
+
 
         // ============================================================
         // マウスクリック
@@ -500,6 +999,45 @@ namespace MyView
         }
 
         // ============================================================
+        // ドラッグ＆ドロップ開始
+        // ============================================================
+        protected override void OnDragEnter(DragEventArgs e)
+        {
+            if (e.Data?.GetDataPresent(DataFormats.FileDrop) == true)
+            {
+                e.Effect = DragDropEffects.Copy;
+            }
+            else
+            {
+                e.Effect = DragDropEffects.None;
+            }
+
+            base.OnDragEnter(e);
+        }
+
+        // ============================================================
+        // ファイル・フォルダのドロップ
+        // ============================================================
+        protected override void OnDragDrop(DragEventArgs e)
+        {
+            base.OnDragDrop(e);
+
+            // Form1側へドロップ情報を通知
+            FileDropped?.Invoke(this, e);
+        }
+
+        // ============================================================
+        // スクロール位置を先頭に戻す
+        // ============================================================
+        public void ResetScroll()
+        {
+            AutoScrollPosition = Point.Empty;
+
+            Invalidate();
+        }
+
+
+        // ============================================================
         // 選択イベント
         // ============================================================
         public event EventHandler<ThumbnailSelectedEventArgs>?
@@ -527,5 +1065,7 @@ namespace MyView
             Index = index;
             FilePath = filePath;
         }
+
+
     }
 }

@@ -16,6 +16,8 @@
             if (disposing && (components != null))
             {
                 components.Dispose();
+
+                _thumbnailToolTip.Dispose();
             }
             base.Dispose(disposing);
         }

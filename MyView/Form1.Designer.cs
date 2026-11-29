@@ -39,7 +39,6 @@
             pathCopy = new ToolStripMenuItem();
             logTxt = new TextBox();
             imageThumbnailViewer1 = new imageThumbnailViewer();
-            listViewThumbnails = new ListView();
             conMenu1 = new ContextMenuStrip(components);
             conTxtMenu1 = new ToolStripMenuItem();
             conTxtMenu2 = new ToolStripMenuItem();
@@ -105,7 +104,6 @@
             // splitContainer1.Panel2
             // 
             splitContainer1.Panel2.Controls.Add(imageThumbnailViewer1);
-            splitContainer1.Panel2.Controls.Add(listViewThumbnails);
             splitContainer1.Panel2.Cursor = Cursors.Default;
             splitContainer1.Size = new Size(800, 440);
             splitContainer1.SplitterDistance = 329;
@@ -197,33 +195,20 @@
             // 
             // imageThumbnailViewer1
             // 
+            imageThumbnailViewer1.AllowDrop = true;
             imageThumbnailViewer1.AutoScroll = true;
             imageThumbnailViewer1.AutoScrollMinSize = new Size(0, 12);
             imageThumbnailViewer1.BackColor = SystemColors.Control;
             imageThumbnailViewer1.BorderStyle = BorderStyle.FixedSingle;
-            imageThumbnailViewer1.Font = new Font("Yu Gothic UI", 14F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            imageThumbnailViewer1.Location = new Point(37, 196);
-            imageThumbnailViewer1.Margin = new Padding(4, 4, 4, 4);
+            imageThumbnailViewer1.ContextMenuStrip = conMenu1;
+            imageThumbnailViewer1.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            imageThumbnailViewer1.Location = new Point(42, 217);
+            imageThumbnailViewer1.Margin = new Padding(4);
             imageThumbnailViewer1.Name = "imageThumbnailViewer1";
-            imageThumbnailViewer1.Size = new Size(396, 183);
+            imageThumbnailViewer1.Size = new Size(399, 202);
             imageThumbnailViewer1.TabIndex = 4;
-            // 
-            // listViewThumbnails
-            // 
-            listViewThumbnails.AllowDrop = true;
-            listViewThumbnails.BackColor = SystemColors.Control;
-            listViewThumbnails.ContextMenuStrip = conMenu1;
-            listViewThumbnails.Location = new Point(72, 44);
-            listViewThumbnails.Name = "listViewThumbnails";
-            listViewThumbnails.Size = new Size(121, 97);
-            listViewThumbnails.TabIndex = 3;
-            listViewThumbnails.UseCompatibleStateImageBehavior = false;
-            listViewThumbnails.DragDrop += listViewThumbnails_DragDrop;
-            listViewThumbnails.DragEnter += listViewThumbnails_DragEnter;
-            listViewThumbnails.DoubleClick += ListViewThumbnails_DoubleClick;
-            listViewThumbnails.KeyDown += ListViewThumbnails_KeyDown;
-            listViewThumbnails.MouseDown += ListViewThumbnails_MouseDown;
-            listViewThumbnails.MouseMove += ListViewThumbnails_MouseMove;
+            imageThumbnailViewer1.ImageSelected += ImageThumbnailViewer1_ImageSelected;
+            imageThumbnailViewer1.KeyDown += ImageThumbnailViewer1_KeyDown;
             // 
             // conMenu1
             // 
@@ -310,7 +295,7 @@
             // 
             numThumbnailSize.Increment = new decimal(new int[] { 32, 0, 0, 0 });
             numThumbnailSize.Location = new Point(454, 7);
-            numThumbnailSize.Maximum = new decimal(new int[] { 256, 0, 0, 0 });
+            numThumbnailSize.Maximum = new decimal(new int[] { 512, 0, 0, 0 });
             numThumbnailSize.Minimum = new decimal(new int[] { 64, 0, 0, 0 });
             numThumbnailSize.Name = "numThumbnailSize";
             numThumbnailSize.ReadOnly = true;
@@ -493,7 +478,7 @@
             label1.Name = "label1";
             label1.Size = new Size(187, 21);
             label1.TabIndex = 2;
-            label1.Text = "表示サイズ（64～256）：";
+            label1.Text = "表示サイズ（64～512）：";
             // 
             // statusStrip1
             // 
@@ -573,7 +558,6 @@
         private ToolStripStatusLabel StatusLabel1;
         private Panel panel1;
         private Label label1;
-        private ListView listViewThumbnails;
         private NumericUpDown numThumbnailSize;
         private TextBox logTxt;
         private ContextMenuStrip conMenu1;
