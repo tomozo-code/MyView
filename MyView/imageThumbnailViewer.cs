@@ -522,8 +522,7 @@ namespace MyView
                 if (i == _selectedIndex)
                 {
                     // 選択中：写真の余白部分を選択色で塗る
-                    using (SolidBrush brush =
-                        new SolidBrush(_selectedBackColor))
+                    using (SolidBrush brush = new SolidBrush(_selectedBackColor))
                     {
                         g.FillRectangle(brush, imageBounds);
                     }
@@ -531,8 +530,7 @@ namespace MyView
                 else if (i == _hoveredIndex)
                 {
                     // ホバー中：写真の余白部分をホバー色で塗る
-                    using (SolidBrush brush =
-                        new SolidBrush(_hoverColor))
+                    using (SolidBrush brush = new SolidBrush(_hoverColor))
                     {
                         g.FillRectangle(brush, imageBounds);
                     }
@@ -574,7 +572,7 @@ namespace MyView
                 {
                     // ホバー中
                     backColor = _hoverColor;
-                    foreColor = Color.Black;
+                    foreColor = Color.White;
                 }
 
                 // 背景描画
@@ -791,46 +789,6 @@ namespace MyView
                 Invalidate();
             }
 
-            /*
-            // --------------------------------------------------------
-            // ② マウスホバー処理（既存処理）
-            // --------------------------------------------------------
-            int newIndex = -1;
-
-            if (_items.Count > 0)
-            {
-                int cellWidth = _thumbnailSize + ItemPadding;
-                int cellHeight = _thumbnailSize + TextHeight + ItemPadding;
-
-                // スクロール位置を考慮
-                int x = e.X - AutoScrollPosition.X - ItemPadding;
-                int y = e.Y - AutoScrollPosition.Y - ItemPadding;
-
-                if (x >= 0 && y >= 0)
-                {
-                    int columns = GetColumnCount();
-
-                    int col = x / cellWidth;
-                    int row = y / cellHeight;
-
-                    if (col < columns)
-                    {
-                        // セル内の画像・ファイル名領域か確認
-                        if (x % cellWidth < _thumbnailSize &&
-                            y % cellHeight < _thumbnailSize + TextHeight)
-                        {
-                            int index = row * columns + col;
-
-                            if (index >= 0 && index < _items.Count)
-                            {
-                                newIndex = index;
-                            }
-                        }
-                    }
-                }
-            }
-            */
-
             // ホバー対象が変わった場合だけ再描画
             if (_hoveredIndex != newIndex)
             {
@@ -855,18 +813,6 @@ namespace MyView
 
             _thumbnailToolTip.SetToolTip(this, string.Empty);
         }
-        /*
-        protected override void OnMouseLeave(EventArgs e)
-        {
-            base.OnMouseLeave(e);
-
-            if (_hoveredIndex != -1)
-            {
-                _hoveredIndex = -1;
-                Invalidate();
-            }
-        }
-        */
 
         // ============================================================
         // マウスボタンを離したとき
