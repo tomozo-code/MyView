@@ -47,9 +47,10 @@ namespace MyView
             this.AcceptButton = OkBtn;
 
             UseTxtBox.Text = "簡単な使い方、サードパーティライセンスの情報を表示します。" + Environment.NewLine +
-                "・フォルダ内の画像がサムネイル表示されます" + Environment.NewLine +
-                "・サムネイルをダブルクリックすると画像単体が画像ビューに表示されます" + Environment.NewLine +
-                "・フォルダ内の画像を一覧印刷します";
+                "・フォルダ内の画像がサムネイル表示されます。" + Environment.NewLine +
+                "・サムネイルをダブルクリックすると画像単体が画像ビューに表示されます。" + Environment.NewLine +
+                "・最近開いたフォルダの履歴(10件)が登録されます。" + Environment.NewLine +
+                "・フォルダ内の画像を一覧印刷します。";
 
             linkLabel1.Tag = "既定のブラウザで " + linkLabel1.Text + " を開きます";
 
@@ -126,9 +127,10 @@ namespace MyView
             {
                 case "簡単な使い方":
                     UseTxtBox.Text = "簡単な使い方、サードパーティライセンスの情報を表示します。" + Environment.NewLine +
-                        "・フォルダ内の画像がサムネイル表示されます" + Environment.NewLine +
-                        "・サムネイルをダブルクリックすると画像単体が画像ビューに表示されます" + Environment.NewLine +
-                        "・フォルダ内の画像を一覧印刷します";
+                        "・フォルダ内の画像がサムネイル表示されます。" + Environment.NewLine +
+                        "・サムネイルをダブルクリックすると画像単体が画像ビューに表示されます。" + Environment.NewLine +
+                        "・最近開いたフォルダの履歴(10件)が登録されます。" + Environment.NewLine +
+                        "・フォルダ内の画像を一覧印刷します。";
                     break;
 
                 case "サムネイル":
@@ -184,9 +186,11 @@ namespace MyView
 
                 case "サードパーティライセンス":
                     UseTxtBox.Text = "本ソフトウェアは以下のオープンソースソフトウェアを使用しています：" + Environment.NewLine +
-                        "・PhotoSauce.MagicScaler(MITライセンス)" + Environment.NewLine + Environment.NewLine +
+                        "・PhotoSauce.MagicScaler(MITライセンス)" + Environment.NewLine +
+                        "　https://www.nuget.org/packages/PhotoSauce.MagicScaler" + Environment.NewLine + Environment.NewLine +
                         "本ソフトウェアのメニューアイコンは以下サイトの画像を使用しています：" + Environment.NewLine +
-                        "・Material Symbols & Icons - Google Fonts(https://fonts.google.com/)" + Environment.NewLine +
+                        "・Material Symbols & Icons - Google Fonts" + Environment.NewLine +
+                        "　https://fonts.google.com/icons" + Environment.NewLine +
                         "　(Apache License 2.0)";
                     break;
 
