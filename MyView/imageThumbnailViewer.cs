@@ -48,10 +48,10 @@ namespace MyView
         private int _hoveredIndex = -1;
 
         // サムネイル間隔
-        private const int ItemPadding = 12;
+        private const int ItemPadding = 14;
 
         // ファイル名表示領域
-        private const int TextHeight = 36;
+        private const int TextHeight = 46;
 
         // ファイル名表示用ToolTip
         private readonly System.Windows.Forms.ToolTip _thumbnailToolTip =
@@ -554,7 +554,7 @@ namespace MyView
                     itemRect.X - 4,
                     itemRect.Y + _thumbnailSize + 3,
                     _thumbnailSize + 8,
-                    TextHeight);
+                    TextHeight + 0);
 
                 // 背景色・文字色・フォント
                 Color backColor = Color.Transparent;
