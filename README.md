@@ -37,7 +37,7 @@
 
 ## 🖼 スクリーンショット
 ### 📖 サムネイル表示
-<img width="986" height="716" alt="image001" src="https://github.com/user-attachments/assets/b5b7d534-3f05-437a-b2a9-8c6d0ca58903" />
+<img width="986" height="693" alt="image001" src="https://github.com/user-attachments/assets/43eda8d4-ca32-4b7f-9952-d557448d24f1" />
 
 ---
 
@@ -92,11 +92,11 @@
 ---
 
 ## ⚠️ 注意事項
-- 本ソフトウェアは、終了時に開いていたフォルダパス、印刷設定、フォルダ履歴を以下のフォルダに保存します。
+- 本ソフトウェアは、終了時に開いていたフォルダパス、印刷設定、フォルダ履歴、サムネイル表示サイズを以下のフォルダに保存します。
 
    C:\Users\ユーザー名\AppData\Local\MyView\
 
-   ファイル名は LastFolder.txt、 PrintSettings.txt、 PrintSettings2.txt、RecentFolder.txt です。
+   ファイル名は LastFolder.txt、 PrintSettings.txt、 PrintSettings2.txt、RecentFolder.txt、ThumbnailSize.txt です。
 
 - AppDataフォルダは、標準の設定では隠し属性を付与して非表示となっています。
 
@@ -130,7 +130,9 @@ https://www.nuget.org/packages/PhotoSauce.MagicScaler
 ### メニューアイコン
 メニューアイコンは、 Material Symbols & Icons - Google Fonts にて公開されているアイコンを使用しています。
 
-Material Symbols & Icons - Google Fonts(Apache License 2.0)：https://icooon-mono.com/
+Material Symbols & Icons - Google Fonts：https://fonts.google.com/icons
+
+(Apache License 2.0)
 
 ---
 
