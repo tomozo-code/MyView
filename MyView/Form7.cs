@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 // ============================================================
 // ブックマークに追加・編集フォーム
@@ -49,6 +50,10 @@ namespace MyView
             }
         }
 
+        // ステータスバー初期値用
+        private string hintTxt;
+
+
         // ========================================================
         // 追加モード用コンストラクタ
         // ========================================================
@@ -95,6 +100,12 @@ namespace MyView
                 ? "ブックマークに追加"
                 : "ブックマークの編集";
 
+            hintTxt = _editingBookmark == null
+                ? "ブックマークに追加します。"
+                : "ブックマークを編集します。";
+
+            toolStripStatusLabel1.Text = hintTxt;
+
             if (_editingBookmark != null)
             {
                 // --------------------------------------------
@@ -120,6 +131,65 @@ namespace MyView
 
             //  EscキーをCancelボタンに割り当て
             this.CancelButton = CancelBtn;
+        }
+
+        // ============================================================
+        // マウスONで説明 
+        // ============================================================
+        private void Menu_MouseEnter(object? sender, EventArgs e)
+        {
+            string? message = null;
+
+            // 通常のコントロール（Button, TextBox など）
+            if (sender is Control control)
+            {
+                Control? target = control;
+
+                // Tagが見つかるまで親をたどる
+                while (target != null)
+                {
+                    if (target.Tag != null)
+                    {
+                        message = target.Tag.ToString();
+                        break;
+                    }
+
+                    target = target.Parent;
+                }
+
+                // Tagが設定されていればToolTipをセット
+                if (!string.IsNullOrEmpty(message))
+                {
+                    toolTip1.SetToolTip(control, message);
+                }
+            }
+            // メニュー項目やツールバー項目（ToolStripMenuItem, ToolStripButton など）
+            else if (sender is ToolStripItem item)
+            {
+                if (item.Tag != null)
+                {
+                    message = item.Tag.ToString();
+                }
+
+                if (!string.IsNullOrEmpty(message))
+                {
+                    item.ToolTipText = message;
+                }
+            }
+
+            // ステータスバーへの表示更新
+            if (!string.IsNullOrEmpty(message))
+            {
+                toolStripStatusLabel1.Text = message;
+            }
+        }
+
+        // ============================================================
+        // マウス離脱 
+        // ============================================================
+        private void Menu_MouseLeave(object? sender, EventArgs e)
+        {
+            toolStripStatusLabel1.Text = hintTxt;
         }
 
         // ========================================================

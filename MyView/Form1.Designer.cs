@@ -233,7 +233,7 @@
             conMenu1.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
             conMenu1.Items.AddRange(new ToolStripItem[] { conTxtMenu0, addBookMarkFolder2 });
             conMenu1.Name = "conMenu1";
-            conMenu1.Size = new Size(221, 102);
+            conMenu1.Size = new Size(221, 80);
             conMenu1.Opening += ConMenu1_Opening;
             // 
             // conTxtMenu0
@@ -483,8 +483,8 @@
             addBookMarkMenu.Image = (Image)resources.GetObject("addBookMarkMenu.Image");
             addBookMarkMenu.ImageScaling = ToolStripItemImageScaling.None;
             addBookMarkMenu.Name = "addBookMarkMenu";
-            addBookMarkMenu.Size = new Size(216, 38);
-            addBookMarkMenu.Text = "ブックマークに追加...";
+            addBookMarkMenu.Size = new Size(235, 38);
+            addBookMarkMenu.Text = "ブックマークに追加(&B)...";
             addBookMarkMenu.Click += addBookMarkMenu_Click;
             // 
             // bookMarkOrganizeMenu
@@ -492,8 +492,8 @@
             bookMarkOrganizeMenu.Image = (Image)resources.GetObject("bookMarkOrganizeMenu.Image");
             bookMarkOrganizeMenu.ImageScaling = ToolStripItemImageScaling.None;
             bookMarkOrganizeMenu.Name = "bookMarkOrganizeMenu";
-            bookMarkOrganizeMenu.Size = new Size(216, 38);
-            bookMarkOrganizeMenu.Text = "ブックマークを整理...";
+            bookMarkOrganizeMenu.Size = new Size(235, 38);
+            bookMarkOrganizeMenu.Text = "ブックマークを整理(&E)...";
             bookMarkOrganizeMenu.Click += bookMarkOrganizeMenu_Click;
             // 
             // helpMenu

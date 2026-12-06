@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Linq;
 using System.Text;
-using System.Windows.Forms;
 using System.Text.Json;
+using System.Windows.Forms;
+//using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 // ============================================================
 // ブックマーク整理フォーム
@@ -78,9 +79,70 @@ namespace MyView
             // ブックマーク一覧を表示
             LoadBookmarkTree();
 
+            toolStripStatusLabel1.Text = "ブックマークを整理します。";
+
             //  EscキーをCancelボタンに割り当て
             this.CancelButton = CancelBtn;
 
+        }
+
+        // ============================================================
+        // マウスONで説明 
+        // ============================================================
+        private void Menu_MouseEnter(object? sender, EventArgs e)
+        {
+            string? message = null;
+
+            // 通常のコントロール（Button, TextBox など）
+            if (sender is Control control)
+            {
+                Control? target = control;
+
+                // Tagが見つかるまで親をたどる
+                while (target != null)
+                {
+                    if (target.Tag != null)
+                    {
+                        message = target.Tag.ToString();
+                        break;
+                    }
+
+                    target = target.Parent;
+                }
+
+                // Tagが設定されていればToolTipをセット
+                if (!string.IsNullOrEmpty(message))
+                {
+                    toolTip1.SetToolTip(control, message);
+                }
+            }
+            // メニュー項目やツールバー項目（ToolStripMenuItem, ToolStripButton など）
+            else if (sender is ToolStripItem item)
+            {
+                if (item.Tag != null)
+                {
+                    message = item.Tag.ToString();
+                }
+
+                if (!string.IsNullOrEmpty(message))
+                {
+                    item.ToolTipText = message;
+                }
+            }
+
+            // ステータスバーへの表示更新
+            if (!string.IsNullOrEmpty(message))
+            {
+                toolStripStatusLabel1.Text = message;
+            }
+        }
+
+        // ============================================================
+        // マウス離脱 
+        // ============================================================
+        private void Menu_MouseLeave(object? sender, EventArgs e)
+        {
+            toolStripStatusLabel1.Text = "ブックマークを整理します。";
         }
 
         // ========================================================
