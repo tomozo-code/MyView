@@ -233,7 +233,7 @@
             conMenu1.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
             conMenu1.Items.AddRange(new ToolStripItem[] { conTxtMenu0, addBookMarkFolder2 });
             conMenu1.Name = "conMenu1";
-            conMenu1.Size = new Size(217, 80);
+            conMenu1.Size = new Size(221, 102);
             conMenu1.Opening += ConMenu1_Opening;
             // 
             // conTxtMenu0
@@ -242,8 +242,8 @@
             conTxtMenu0.Image = (Image)resources.GetObject("conTxtMenu0.Image");
             conTxtMenu0.ImageScaling = ToolStripItemImageScaling.None;
             conTxtMenu0.Name = "conTxtMenu0";
-            conTxtMenu0.Size = new Size(216, 38);
-            conTxtMenu0.Text = "画像情報取得";
+            conTxtMenu0.Size = new Size(220, 38);
+            conTxtMenu0.Text = "クリップボードへコピー";
             // 
             // conTxtMenu1
             // 
@@ -313,7 +313,7 @@
             addBookMarkFolder2.Image = (Image)resources.GetObject("addBookMarkFolder2.Image");
             addBookMarkFolder2.ImageScaling = ToolStripItemImageScaling.None;
             addBookMarkFolder2.Name = "addBookMarkFolder2";
-            addBookMarkFolder2.Size = new Size(216, 38);
+            addBookMarkFolder2.Size = new Size(220, 38);
             addBookMarkFolder2.Text = "ブックマークに追加...";
             addBookMarkFolder2.Click += addBookMarkMenu_Click;
             // 
