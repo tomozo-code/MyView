@@ -2,16 +2,17 @@ using PhotoSauce.MagicScaler;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Text.Json;
 //using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 // --------------------------------------------------------
@@ -165,6 +166,10 @@ namespace MyView
         // 右クリックしたフォルダ
         private TreeNode? contextMenuNode;
 
+        // コンテキストメニュー用ブックマーク
+        private ToolStripMenuItem? conMenu1BookmarkMenu;
+        private ToolStripMenuItem? conMenu2BookmarkMenu;
+
         // ============================================================
         // コンストラクタ
         // ============================================================
@@ -238,6 +243,8 @@ namespace MyView
 
             // TreeViewを自前描画にする
             treeViewFolders.DrawMode = TreeViewDrawMode.OwnerDrawText;
+            //treeViewFolders.DrawMode = TreeViewDrawMode.OwnerDrawAll;
+
 
             // TreeViewのちらつき防止(普通は触れないので呪文を唱える感じ)
             // TreeView の「ダブルバッファ」を強制ONにして、描画ちらつきを減らす
@@ -282,10 +289,14 @@ namespace MyView
             folderUpdate.ShortcutKeys = Keys.F5;
             // Ctrl+P 一覧印刷(ショートカットキー)
             printMenu.ShortcutKeys = Keys.Control | Keys.P;
-            //フォルダツリー表示・非表示(ショートカットキー)
+            // フォルダツリー表示・非表示(ショートカットキー)
             foldertreeMenu.ShortcutKeys = Keys.Control | Keys.F;
-            //情報ボックス表示・非表示(ショートカットキー)
+            // 情報ボックス表示・非表示(ショートカットキー)
             infoboxMenu.ShortcutKeys = Keys.Control | Keys.I;
+            // ブックマークに追加　表示・非表示(ショートカットキー)
+            addBookMarkMenu.ShortcutKeys = Keys.Control | Keys.B;
+            // ブックマークの整理　表示・非表示(ショートカットキー)
+            bookMarkOrganizeMenu.ShortcutKeys = Keys.Control | Keys.E;
 
             // ブックマークメニューを開いたとき
             bookMarkMenu.DropDownOpening += bookMarkMenu_DropDownOpening;
@@ -299,6 +310,8 @@ namespace MyView
             // ブックマークメニューを作成
             RefreshBookmarkMenu();
 
+            // コンテキストメニューにブックマークを追加
+            InitializeBookmarkContextMenus();
 
             // サムネイルサイズ設定を読み込む
             LoadThumbnailSizeSetting();
@@ -616,8 +629,13 @@ namespace MyView
                 }
             }
 
+            // ブックマークが1件以上ある場合だけ区切り線を追加
+            if (bookMarkMenu.DropDownItems.Count > 0)
+            {
+                bookMarkMenu.DropDownItems.Add(new ToolStripSeparator());
+            }
+
             // 固定メニューを末尾に配置
-            bookMarkMenu.DropDownItems.Add(toolStripSeparator3);
             bookMarkMenu.DropDownItems.Add(addBookMarkMenu);
             bookMarkMenu.DropDownItems.Add(bookMarkOrganizeMenu);
         }
@@ -2483,6 +2501,26 @@ namespace MyView
                 return;
             }
 
+            // Ctrl + B:ブックマークに追加(Form7)
+            if (e.Control && e.KeyCode == Keys.B)
+            {
+                addBookMarkMenu_Click(sender, EventArgs.Empty);
+
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                return;
+            }
+
+            // Ctrl + E:ブックマークの整理(Form8)
+            if (e.Control && e.KeyCode == Keys.E)
+            {
+                bookMarkOrganizeMenu_Click(sender, EventArgs.Empty);
+
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                return;
+            }
+
         }
 
         // ============================================================
@@ -3521,40 +3559,6 @@ namespace MyView
             contextMenu.Show(Cursor.Position);
         }
 
-
-        /*
-        private void BookmarkMenuItem_MouseUp(object? sender, MouseEventArgs e)
-        {
-            if (e.Button != MouseButtons.Right ||
-                sender is not ToolStripMenuItem menuItem ||
-                menuItem.Tag is not BookmarkItem item)
-            {
-                return;
-            }
-
-            // セパレーターは対象外
-            if (item.Type == BookmarkItemType.Separator)
-                return;
-
-            ContextMenuStrip contextMenu = new ContextMenuStrip();
-
-            ToolStripMenuItem editMenu =
-                new ToolStripMenuItem("編集");
-
-            ToolStripMenuItem deleteMenu =
-                new ToolStripMenuItem("削除");
-
-            editMenu.Click += (_, _) => EditBookmarkMenuItem(item);
-            deleteMenu.Click += (_, _) => DeleteBookmarkMenuItem(item);
-
-            contextMenu.Items.Add(editMenu);
-            contextMenu.Items.Add(deleteMenu);
-
-            // 画面上のマウス位置に表示
-            contextMenu.Show(Cursor.Position);
-        }
-        */
-
         // ============================================================
         // ブックマークメニューの編集
         // ============================================================
@@ -3749,6 +3753,108 @@ namespace MyView
             // 保存・メニュー更新
             SaveBookmarkData();
             RefreshBookmarkMenu();
+        }
+
+        // ============================================================
+        // コンテキストメニューにブックマークを追加
+        // ============================================================
+        private void InitializeBookmarkContextMenus()
+        {
+            // --------------------------------------------------------
+            // conMenu1（サムネイル用）
+            // --------------------------------------------------------
+            conMenu1.Items.Add(new ToolStripSeparator());
+
+            conMenu1BookmarkMenu = new ToolStripMenuItem("ブックマーク");
+
+            conMenu1BookmarkMenu.Image = Properties.Resources.bookmark_star;
+            conMenu1BookmarkMenu.ImageScaling = ToolStripItemImageScaling.None;
+
+            conMenu1.Items.Add(conMenu1BookmarkMenu);
+
+            // --------------------------------------------------------
+            // conMenu2（フォルダツリー用）
+            // --------------------------------------------------------
+            conMenu2.Items.Add(new ToolStripSeparator());
+
+            conMenu2BookmarkMenu = new ToolStripMenuItem("ブックマーク");
+
+            conMenu2BookmarkMenu.Image = Properties.Resources.bookmark_star;
+            conMenu2BookmarkMenu.ImageScaling = ToolStripItemImageScaling.None;
+
+            conMenu2.Items.Add(conMenu2BookmarkMenu);
+
+            // メニューを開くときに最新状態へ更新
+            conMenu1.Opening += BookmarkContextMenu_Opening;
+            conMenu2.Opening += BookmarkContextMenu_Opening;
+
+            conMenu1BookmarkMenu.DropDownOpening += BookmarkSubMenu_DropDownOpening;
+            conMenu2BookmarkMenu.DropDownOpening += BookmarkSubMenu_DropDownOpening;
+        }
+
+        // ============================================================
+        // コンテキストメニューを開くとき
+        // ============================================================
+        private void BookmarkContextMenu_Opening(object? sender, CancelEventArgs e)
+        {
+            if (sender == conMenu1)
+            {
+                RefreshContextBookmarkMenu(conMenu1BookmarkMenu);
+            }
+            else if (sender == conMenu2)
+            {
+                RefreshContextBookmarkMenu(conMenu2BookmarkMenu);
+            }
+        }
+
+
+        // ============================================================
+        // ブックマークサブメニューを開くとき
+        // ============================================================
+        private void BookmarkSubMenu_DropDownOpening(object? sender, EventArgs e)
+        {
+            if (sender == conMenu1BookmarkMenu)
+            {
+                RefreshContextBookmarkMenu(conMenu1BookmarkMenu);
+            }
+            else if (sender == conMenu2BookmarkMenu)
+            {
+                RefreshContextBookmarkMenu(conMenu2BookmarkMenu);
+            }
+        }
+
+
+        // ============================================================
+        // コンテキストメニュー内のブックマークを更新
+        // ============================================================
+        private void RefreshContextBookmarkMenu(ToolStripMenuItem? parentMenu)
+        {
+            if (parentMenu == null)
+                return;
+
+            parentMenu.DropDownItems.Clear();
+
+            // 登録項目を追加
+            foreach (BookmarkItem item in _bookmarkData.Items)
+            {
+                ToolStripItem? menuItem = CreateBookmarkMenuItem(item);
+
+                if (menuItem != null)
+                {
+                    parentMenu.DropDownItems.Add(menuItem);
+                }
+            }
+
+            // 登録項目がない場合
+            if (parentMenu.DropDownItems.Count == 0)
+            {
+                ToolStripMenuItem emptyMenu =
+                    new ToolStripMenuItem("（ブックマークなし）");
+
+                emptyMenu.Enabled = false;
+
+                parentMenu.DropDownItems.Add(emptyMenu);
+            }
         }
 
     }

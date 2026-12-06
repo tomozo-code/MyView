@@ -183,7 +183,10 @@
             treeView1.Nodes.AddRange(new TreeNode[] { treeNode5, treeNode6 });
             treeView1.Size = new Size(154, 268);
             treeView1.TabIndex = 0;
+            treeView1.DrawNode += treeView1_DrawNode;
             treeView1.AfterSelect += treeView1_AfterSelect;
+            treeView1.MouseDown += treeView1_MouseDown;
+            treeView1.MouseMove += treeView1_MouseMove;
             // 
             // statusStrip1
             // 

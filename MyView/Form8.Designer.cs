@@ -171,6 +171,9 @@
             bookMarkTreeView.Name = "bookMarkTreeView";
             bookMarkTreeView.Size = new Size(180, 218);
             bookMarkTreeView.TabIndex = 9;
+            bookMarkTreeView.DrawNode += bookMarkTreeView_DrawNode;
+            bookMarkTreeView.MouseDown += bookMarkTreeView_MouseDown;
+            bookMarkTreeView.MouseMove += bookMarkTreeView_MouseMove;
             // 
             // label1
             // 

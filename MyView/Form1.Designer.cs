@@ -41,6 +41,7 @@
             logTxt = new TextBox();
             imageThumbnailViewer1 = new imageThumbnailViewer();
             conMenu1 = new ContextMenuStrip(components);
+            conTxtMenu0 = new ToolStripMenuItem();
             conTxtMenu1 = new ToolStripMenuItem();
             conTxtMenu2 = new ToolStripMenuItem();
             conTxtMenu3 = new ToolStripMenuItem();
@@ -50,6 +51,7 @@
             conTxtMenu7 = new ToolStripMenuItem();
             conTxtMenu8 = new ToolStripMenuItem();
             conTxtMenu9 = new ToolStripMenuItem();
+            addBookMarkFolder2 = new ToolStripMenuItem();
             panel1 = new Panel();
             numThumbnailSize = new NumericUpDown();
             menuStrip1 = new ClickThroughMenuStrip();
@@ -80,7 +82,6 @@
             statusStrip1 = new StatusStrip();
             StatusLabel1 = new ToolStripStatusLabel();
             pathTxt = new TextBox();
-            toolStripSeparator3 = new ToolStripSeparator();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
             splitContainer1.Panel2.SuspendLayout();
@@ -229,73 +230,92 @@
             // 
             // conMenu1
             // 
-            conMenu1.Items.AddRange(new ToolStripItem[] { conTxtMenu1, conTxtMenu2, conTxtMenu3, conTxtMenu4, conTxtMenu5, conTxtMenu6, conTxtMenu7, conTxtMenu8, conTxtMenu9 });
+            conMenu1.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            conMenu1.Items.AddRange(new ToolStripItem[] { conTxtMenu0, addBookMarkFolder2 });
             conMenu1.Name = "conMenu1";
-            conMenu1.Size = new Size(169, 220);
+            conMenu1.Size = new Size(217, 80);
             conMenu1.Opening += ConMenu1_Opening;
+            // 
+            // conTxtMenu0
+            // 
+            conTxtMenu0.DropDownItems.AddRange(new ToolStripItem[] { conTxtMenu1, conTxtMenu2, conTxtMenu3, conTxtMenu4, conTxtMenu5, conTxtMenu6, conTxtMenu7, conTxtMenu8, conTxtMenu9 });
+            conTxtMenu0.Image = (Image)resources.GetObject("conTxtMenu0.Image");
+            conTxtMenu0.ImageScaling = ToolStripItemImageScaling.None;
+            conTxtMenu0.Name = "conTxtMenu0";
+            conTxtMenu0.Size = new Size(216, 38);
+            conTxtMenu0.Text = "画像情報取得";
             // 
             // conTxtMenu1
             // 
             conTxtMenu1.Name = "conTxtMenu1";
-            conTxtMenu1.Size = new Size(168, 24);
+            conTxtMenu1.Size = new Size(182, 26);
             conTxtMenu1.Text = "フルパス(&1)";
             conTxtMenu1.Click += ConTxtMenu1_Click;
             // 
             // conTxtMenu2
             // 
             conTxtMenu2.Name = "conTxtMenu2";
-            conTxtMenu2.Size = new Size(168, 24);
+            conTxtMenu2.Size = new Size(182, 26);
             conTxtMenu2.Text = "ファイル名(&2)";
             conTxtMenu2.Click += ConTxtMenu2_Click;
             // 
             // conTxtMenu3
             // 
             conTxtMenu3.Name = "conTxtMenu3";
-            conTxtMenu3.Size = new Size(168, 24);
+            conTxtMenu3.Size = new Size(182, 26);
             conTxtMenu3.Text = "フォルダーパス(&3)";
             conTxtMenu3.Click += ConTxtMenu3_Click;
             // 
             // conTxtMenu4
             // 
             conTxtMenu4.Name = "conTxtMenu4";
-            conTxtMenu4.Size = new Size(168, 24);
+            conTxtMenu4.Size = new Size(182, 26);
             conTxtMenu4.Text = "画像(&4)";
             conTxtMenu4.Click += ConTxtMenu4_Click;
             // 
             // conTxtMenu5
             // 
             conTxtMenu5.Name = "conTxtMenu5";
-            conTxtMenu5.Size = new Size(168, 24);
+            conTxtMenu5.Size = new Size(182, 26);
             conTxtMenu5.Text = "拡張子(&5)";
             conTxtMenu5.Click += ConTxtMenu5_Click;
             // 
             // conTxtMenu6
             // 
             conTxtMenu6.Name = "conTxtMenu6";
-            conTxtMenu6.Size = new Size(168, 24);
+            conTxtMenu6.Size = new Size(182, 26);
             conTxtMenu6.Text = "ファイルサイズ(&6)";
             conTxtMenu6.Click += ConTxtMenu6_Click;
             // 
             // conTxtMenu7
             // 
             conTxtMenu7.Name = "conTxtMenu7";
-            conTxtMenu7.Size = new Size(168, 24);
+            conTxtMenu7.Size = new Size(182, 26);
             conTxtMenu7.Text = "画像サイズ(&7)";
             conTxtMenu7.Click += ConTxtMenu7_Click;
             // 
             // conTxtMenu8
             // 
             conTxtMenu8.Name = "conTxtMenu8";
-            conTxtMenu8.Size = new Size(168, 24);
+            conTxtMenu8.Size = new Size(182, 26);
             conTxtMenu8.Text = "更新日時(&8)";
             conTxtMenu8.Click += ConTxtMenu8_Click;
             // 
             // conTxtMenu9
             // 
             conTxtMenu9.Name = "conTxtMenu9";
-            conTxtMenu9.Size = new Size(168, 24);
+            conTxtMenu9.Size = new Size(182, 26);
             conTxtMenu9.Text = "作成日時(&9)";
             conTxtMenu9.Click += ConTxtMenu9_Click;
+            // 
+            // addBookMarkFolder2
+            // 
+            addBookMarkFolder2.Image = (Image)resources.GetObject("addBookMarkFolder2.Image");
+            addBookMarkFolder2.ImageScaling = ToolStripItemImageScaling.None;
+            addBookMarkFolder2.Name = "addBookMarkFolder2";
+            addBookMarkFolder2.Size = new Size(216, 38);
+            addBookMarkFolder2.Text = "ブックマークに追加...";
+            addBookMarkFolder2.Click += addBookMarkMenu_Click;
             // 
             // panel1
             // 
@@ -453,7 +473,7 @@
             // 
             // bookMarkMenu
             // 
-            bookMarkMenu.DropDownItems.AddRange(new ToolStripItem[] { toolStripSeparator3, addBookMarkMenu, bookMarkOrganizeMenu });
+            bookMarkMenu.DropDownItems.AddRange(new ToolStripItem[] { addBookMarkMenu, bookMarkOrganizeMenu });
             bookMarkMenu.Name = "bookMarkMenu";
             bookMarkMenu.Size = new Size(108, 32);
             bookMarkMenu.Text = "ブックマーク(&B)";
@@ -565,11 +585,6 @@
             pathTxt.KeyDown += PathTxt_KeyDown;
             pathTxt.Leave += pathTxt_Leave;
             // 
-            // toolStripSeparator3
-            // 
-            toolStripSeparator3.Name = "toolStripSeparator3";
-            toolStripSeparator3.Size = new Size(213, 6);
-            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(9F, 21F);
@@ -665,6 +680,8 @@
         private ToolStripMenuItem toolStripMenuItem3;
         private ToolStripMenuItem addBookMarkMenu;
         private ToolStripMenuItem bookMarkOrganizeMenu;
-        private ToolStripSeparator toolStripSeparator3;
+        private ToolStripMenuItem conTxtMenu10;
+        private ToolStripMenuItem conTxtMenu0;
+        private ToolStripMenuItem addBookMarkFolder2;
     }
 }
