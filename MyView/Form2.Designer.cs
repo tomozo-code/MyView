@@ -48,6 +48,7 @@
             toolTip1 = new ToolTip(components);
             splitContainer1 = new SplitContainer();
             treeView1 = new TreeView();
+            statusStrip1 = new StatusStrip();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
@@ -107,7 +108,7 @@
             // 
             panel1.Controls.Add(OkBtn);
             panel1.Dock = DockStyle.Bottom;
-            panel1.Location = new Point(0, 529);
+            panel1.Location = new Point(0, 507);
             panel1.Name = "panel1";
             panel1.Size = new Size(551, 50);
             panel1.TabIndex = 5;
@@ -158,7 +159,7 @@
             // 
             splitContainer1.Panel2.Controls.Add(UseTxtBox);
             splitContainer1.Panel2.Cursor = Cursors.Default;
-            splitContainer1.Size = new Size(527, 383);
+            splitContainer1.Size = new Size(527, 361);
             splitContainer1.SplitterDistance = 175;
             splitContainer1.SplitterWidth = 8;
             splitContainer1.TabIndex = 14;
@@ -184,6 +185,15 @@
             treeView1.TabIndex = 0;
             treeView1.AfterSelect += treeView1_AfterSelect;
             // 
+            // statusStrip1
+            // 
+            statusStrip1.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            statusStrip1.Location = new Point(0, 557);
+            statusStrip1.Name = "statusStrip1";
+            statusStrip1.Size = new Size(551, 22);
+            statusStrip1.TabIndex = 15;
+            statusStrip1.Text = "statusStrip1";
+            // 
             // Form2
             // 
             AutoScaleDimensions = new SizeF(9F, 21F);
@@ -197,6 +207,7 @@
             Controls.Add(labelCopyright);
             Controls.Add(labelVersion);
             Controls.Add(TitleTxt);
+            Controls.Add(statusStrip1);
             Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
             Icon = (Icon)resources.GetObject("$this.Icon");
             MaximizeBox = false;
@@ -205,6 +216,7 @@
             StartPosition = FormStartPosition.CenterParent;
             Text = "バージョン情報";
             Load += Form2_Load;
+            KeyDown += Form2_KeyDown;
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             panel1.ResumeLayout(false);
             splitContainer1.Panel1.ResumeLayout(false);
@@ -230,5 +242,6 @@
         private ToolTip toolTip1;
         private SplitContainer splitContainer1;
         private TreeView treeView1;
+        private StatusStrip statusStrip1;
     }
 }

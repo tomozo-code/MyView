@@ -22,6 +22,9 @@ namespace MyView
         {
             InitializeComponent();
 
+            // Form2でKeyDownを拾えるように
+            this.KeyPreview = true;
+
             this.Width = 700;
             this.Height = 600;
             this.MinimumSize = new Size(300, 300);
@@ -202,6 +205,21 @@ namespace MyView
                     break;
             }
 
+        }
+
+        // ============================================================
+        // キー操作
+        // ============================================================
+        private void Form2_KeyDown(object sender, KeyEventArgs e)
+        {
+            // EscキーでForm2を閉じる
+            if (e.KeyCode == Keys.Escape)
+            {
+                Close();
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                return;
+            }
         }
     }
 }

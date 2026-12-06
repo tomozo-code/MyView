@@ -11,6 +11,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Text.Json;
 //using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 // --------------------------------------------------------
@@ -43,6 +44,8 @@ using System.Windows.Forms;
 // Form4:一覧印刷フォーム(Form1から呼ばれる)
 // Form5:画像印刷フォーム(Form3から呼ばれる)
 // Form6:色彩補正フォーム(Form3から呼ばれる)
+// Form7:ブックマークに追加、編集フォーム(Form1、Form8から呼ばれる)
+// Form8:ブックマークを整理するフォーム(Form1から呼ばれる)
 
 // --------------------------------------------------------
 // クラス
@@ -50,6 +53,7 @@ using System.Windows.Forms;
 // NaturalStringComparer.cs:ファイル名ソート用クラス
 // ClickThroughMenuStrip.cs:form1が非アクティブでもメニューをクリックしたら展開するクラス
 // ClickThroughToolStrip.cs:form3が非アクティブでもツールバーをクリックしたら発火するクラス
+// BookmarkItem.cs:ブックマークの項目を保持するためのクラス
 
 // --------------------------------------------------------
 // ユーザーコントロール
@@ -116,6 +120,20 @@ namespace MyView
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "MyView",
                 "ThumbnailSize.txt");
+
+
+        // ブックマーク管理
+        // ブックマークデータ
+        private BookmarkData _bookmarkData = new BookmarkData();
+
+        // ブックマーク保存ファイル
+        // C:\Users\ユーザー名\AppData\Local\MyView\Bookmark.json
+        private readonly string BookmarkFilePath =
+            Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "MyView",
+                "Bookmark.json");
+
 
         // 最近開いたフォルダの一覧
         private readonly List<string> _recentFolders = new List<string>();
@@ -269,8 +287,18 @@ namespace MyView
             //情報ボックス表示・非表示(ショートカットキー)
             infoboxMenu.ShortcutKeys = Keys.Control | Keys.I;
 
+            // ブックマークメニューを開いたとき
+            bookMarkMenu.DropDownOpening += bookMarkMenu_DropDownOpening;
+
             // 最近開いたフォルダの履歴を読み込む
             LoadRecentFolders();
+
+            // ブックマークを読み込む
+            LoadBookmarkData();
+
+            // ブックマークメニューを作成
+            RefreshBookmarkMenu();
+
 
             // サムネイルサイズ設定を読み込む
             LoadThumbnailSizeSetting();
@@ -485,6 +513,222 @@ namespace MyView
                 // 設定ファイルの保存失敗は無視
             }
         }
+
+        // ============================================================
+        // ブックマーク読み込み
+        // ============================================================
+        private void LoadBookmarkData()
+        {
+            try
+            {
+                if (!File.Exists(BookmarkFilePath))
+                {
+                    _bookmarkData = new BookmarkData();
+                    return;
+                }
+
+                string json = File.ReadAllText(BookmarkFilePath);
+
+                BookmarkData? data =
+                    JsonSerializer.Deserialize<BookmarkData>(json);
+
+                _bookmarkData = data ?? new BookmarkData();
+
+                // グループのChildrenがnullの場合に備える
+                foreach (BookmarkItem item in _bookmarkData.Items)
+                {
+                    if (item.Type == BookmarkItemType.Group)
+                    {
+                        item.Children ??= new List<BookmarkItem>();
+                    }
+                }
+            }
+            catch
+            {
+                // 読み込み失敗時は空のデータにする
+                _bookmarkData = new BookmarkData();
+            }
+        }
+
+
+        // ============================================================
+        // ブックマーク保存（現在のデータ）
+        // ============================================================
+        private void SaveBookmarkData()
+        {
+            SaveBookmarkData(_bookmarkData);
+        }
+
+        // ============================================================
+        // ブックマーク保存（指定されたデータ）
+        // ============================================================
+        private bool SaveBookmarkData(BookmarkData data)
+        {
+            try
+            {
+                Directory.CreateDirectory(
+                    Path.GetDirectoryName(BookmarkFilePath)!);
+
+                JsonSerializerOptions options = new JsonSerializerOptions
+                {
+                    WriteIndented = true,
+                    Encoder = System.Text.Encodings.Web.JavaScriptEncoder
+                        .UnsafeRelaxedJsonEscaping
+                };
+
+                string json = JsonSerializer.Serialize(data, options);
+
+                File.WriteAllText(
+                    BookmarkFilePath,
+                    json,
+                    new System.Text.UTF8Encoding(false));
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"ブックマークの保存に失敗しました。\n\n{ex.Message}",
+                    "ブックマーク保存",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return false;
+            }
+        }
+
+        // ============================================================
+        // ブックマークメニューを更新
+        // ============================================================
+        private void RefreshBookmarkMenu()
+        {
+            // 既存メニューをクリア
+            bookMarkMenu.DropDownItems.Clear();
+
+            // 登録項目を順番に追加
+            foreach (BookmarkItem item in _bookmarkData.Items)
+            {
+                ToolStripItem? menuItem = CreateBookmarkMenuItem(item);
+
+                if (menuItem != null)
+                {
+                    bookMarkMenu.DropDownItems.Add(menuItem);
+                }
+            }
+
+            // 固定メニューを末尾に配置
+            bookMarkMenu.DropDownItems.Add(toolStripSeparator3);
+            bookMarkMenu.DropDownItems.Add(addBookMarkMenu);
+            bookMarkMenu.DropDownItems.Add(bookMarkOrganizeMenu);
+        }
+
+
+        // ============================================================
+        // ブックマークメニュー項目を作成
+        // ============================================================
+        private ToolStripItem? CreateBookmarkMenuItem(BookmarkItem item)
+        {
+            switch (item.Type)
+            {
+                // ----------------------------------------------------
+                // グループ
+                // ----------------------------------------------------
+                case BookmarkItemType.Group:
+                    {
+                        //ToolStripMenuItem groupMenu = new ToolStripMenuItem("📁 " + item.Name);
+
+                        ToolStripMenuItem groupMenu = new ToolStripMenuItem(item.Name);
+
+                        groupMenu.Image = Properties.Resources.folder;
+                        groupMenu.ImageScaling = ToolStripItemImageScaling.None;
+
+                        // グループを識別するためのタグ
+                        groupMenu.Tag = item;
+
+                        // ブックマークメニューの右クリイベント
+                        groupMenu.MouseUp += BookmarkMenuItem_MouseUp;
+
+                        // 空のグループ
+                        if (item.Children == null || item.Children.Count == 0)
+                        {
+                            ToolStripMenuItem emptyMenu =
+                                new ToolStripMenuItem("（ブックマークなし）");
+
+                            emptyMenu.Enabled = false;
+
+                            groupMenu.DropDownItems.Add(emptyMenu);
+
+                        }
+                        else
+                        {
+                            // グループ内のブックマークを追加
+                            foreach (BookmarkItem child in item.Children)
+                            {
+                                ToolStripItem? childMenu = CreateBookmarkMenuItem(child);
+
+                                if (childMenu != null)
+                                {
+                                    groupMenu.DropDownItems.Add(childMenu);
+                                }
+                            }
+                        }
+
+                        return groupMenu;
+                    }
+
+                // ----------------------------------------------------
+                // ブックマーク
+                // ----------------------------------------------------
+                case BookmarkItemType.Bookmark:
+                    {
+                        bool folderExists = Directory.Exists(item.Path);
+
+                        /*
+                        string menuText = folderExists
+                            ? "🔖 " + item.Name
+                            : "🔖 " + item.Name + "（フォルダなし）";
+                        */
+
+                        string menuText = folderExists
+                            ? item.Name
+                            : item.Name + "（フォルダなし）";
+
+                        ToolStripMenuItem bookmarkMenu = new ToolStripMenuItem(menuText);
+
+                        bookmarkMenu.Image = Properties.Resources.bookmark_star;
+                        bookmarkMenu.ImageScaling = ToolStripItemImageScaling.None;
+
+                        // ブックマークメニューの右クリイベント
+                        bookmarkMenu.MouseUp += BookmarkMenuItem_MouseUp;
+
+                        // 元のブックマークデータを保持
+                        bookmarkMenu.Tag = item;
+
+                        // フォルダの場所をツールチップに表示
+                        bookmarkMenu.ToolTipText = item.Path;
+
+                        // 存在しないフォルダは選択不可
+                        bookmarkMenu.Enabled = folderExists;
+
+                        // クリックイベント
+                        bookmarkMenu.Click += BookmarkMenuItem_Click;
+
+                        return bookmarkMenu;
+                    }
+
+                // ----------------------------------------------------
+                // セパレーター
+                // ----------------------------------------------------
+                case BookmarkItemType.Separator:
+                    {
+                        return new ToolStripSeparator();
+                    }
+
+                default:
+                    return null;
+            }
+        }
+
 
         // ============================================================
         // ドライブ一覧
@@ -2972,5 +3216,540 @@ namespace MyView
                 _previewForm.Activate();
             }
         }
+
+        // ============================================================
+        // ブックマークに追加をクリックしたとき
+        // ============================================================
+        private void addBookMarkMenu_Click(object sender, EventArgs e)
+
+        {
+            // 現在選択されているフォルダ
+            string? currentPath = treeViewFolders.SelectedNode?.Tag?.ToString();
+
+            if (string.IsNullOrWhiteSpace(currentPath) || !Directory.Exists(currentPath))
+            {
+                MessageBox.Show(
+                    "ブックマークに追加するフォルダを選択してください。",
+                    "ブックマーク",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                return;
+            }
+
+            // Form7を表示
+            using Form7 form = new Form7(_bookmarkData, currentPath);
+
+            if (form.ShowDialog(this) != DialogResult.OK)
+            {
+                return;
+            }
+
+            // 登録結果を取得
+            BookmarkItem? bookmark = form.ResultBookmark;
+
+            if (bookmark == null)
+            {
+                return;
+            }
+
+            // ========================================================
+            // 追加先に応じて登録
+            // ========================================================
+            if (form.ResultGroup == null)
+            {
+                // 最上位に追加
+                _bookmarkData.Items.Add(bookmark);
+            }
+            else
+            {
+                // グループ内に追加
+                form.ResultGroup.Children.Add(bookmark);
+            }
+
+            // JSON保存
+            SaveBookmarkData();
+
+            // ブックマークメニューを更新
+            RefreshBookmarkMenu();
+
+            MessageBox.Show(
+                "ブックマークを追加しました。",
+                "ブックマーク",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+
+        // ============================================================
+        // ブックマークの整理をクリックしたとき
+        // ============================================================
+        private void bookMarkOrganizeMenu_Click(object sender, EventArgs e)
+        {
+            string currentPath = treeViewFolders.SelectedNode?.Tag?.ToString() ?? "";
+
+            using Form8 form = new Form8(
+                _bookmarkData,
+                currentPath,
+                SaveBookmarkData);
+
+            if (form.ShowDialog(this) == DialogResult.OK && form.ResultBookmarkData != null)
+            {
+                // 保存成功後にForm1側のデータを更新
+                _bookmarkData = form.ResultBookmarkData;
+
+                // ブックマークメニューを更新
+                RefreshBookmarkMenu();
+            }
+        }
+
+        // ============================================================
+        // ブックマークメニューをクリック
+        // ============================================================
+        private void BookmarkMenuItem_Click(object? sender, EventArgs e)
+        {
+            if (sender is not ToolStripMenuItem menuItem ||
+                menuItem.Tag is not BookmarkItem bookmark)
+            {
+                return;
+            }
+
+            string folderPath = bookmark.Path;
+
+            // フォルダの存在確認
+            if (!Directory.Exists(folderPath))
+            {
+                MessageBox.Show(
+                    "ブックマーク先のフォルダが存在しません。\n\n" + folderPath,
+                    "ブックマーク",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
+            // TreeViewから対象フォルダを探して選択
+            TreeNode? targetNode = FindFolderTreeNode(folderPath);
+
+            if (targetNode == null)
+            {
+                MessageBox.Show(
+                    "フォルダツリーからブックマーク先を見つけられませんでした。",
+                    "ブックマーク",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                return;
+            }
+
+            // 対象ノードを選択
+            treeViewFolders.SelectedNode = targetNode;
+
+            // 対象フォルダが見える位置までスクロール
+            targetNode.EnsureVisible();
+        }
+
+        // ============================================================
+        // TreeViewからフォルダノードを検索
+        // ============================================================
+        private TreeNode? FindFolderTreeNode(string folderPath)
+        {
+            string fullPath;
+
+            try
+            {
+                fullPath = Path.GetFullPath(folderPath)
+                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            }
+            catch
+            {
+                return null;
+            }
+
+            // ルートノードから検索開始
+            foreach (TreeNode rootNode in treeViewFolders.Nodes)
+            {
+                string? rootPath = rootNode.Tag?.ToString();
+
+                if (string.IsNullOrEmpty(rootPath))
+                    continue;
+
+                string normalizedRootPath;
+
+                try
+                {
+                    normalizedRootPath = Path.GetFullPath(rootPath)
+                        .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                }
+                catch
+                {
+                    continue;
+                }
+
+                // ルートフォルダと一致するか
+                if (string.Equals(
+                    normalizedRootPath,
+                    fullPath,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return rootNode;
+                }
+
+                // ルートフォルダ配下なら、階層をたどる
+                string prefix = normalizedRootPath + Path.DirectorySeparatorChar;
+
+                if (fullPath.StartsWith(
+                    prefix,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    string relativePath = fullPath.Substring(prefix.Length);
+
+                    string[] folderNames = relativePath.Split(
+                        Path.DirectorySeparatorChar,
+                        StringSplitOptions.RemoveEmptyEntries);
+
+                    TreeNode currentNode = rootNode;
+
+                    foreach (string folderName in folderNames)
+                    {
+                        // 遅延読み込みで子ノードを作成
+                        if (!currentNode.IsExpanded)
+                        {
+                            currentNode.Expand();
+                        }
+
+                        TreeNode? childNode = null;
+
+                        foreach (TreeNode node in currentNode.Nodes)
+                        {
+                            if (string.Equals(
+                                node.Text,
+                                folderName,
+                                StringComparison.OrdinalIgnoreCase))
+                            {
+                                childNode = node;
+                                break;
+                            }
+                        }
+
+                        if (childNode == null)
+                            return null;
+
+                        currentNode = childNode;
+                    }
+
+                    return currentNode;
+                }
+            }
+
+            return null;
+        }
+
+        // ============================================================
+        // ブックマークメニューを開いたとき
+        // ============================================================
+        private void bookMarkMenu_DropDownOpening(object? sender, EventArgs e)
+        {
+            RefreshBookmarkMenu();
+        }
+
+        // ============================================================
+        // ブックマークメニューの右クリック
+        // ============================================================
+        private void BookmarkMenuItem_MouseUp(object? sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Right ||
+                sender is not ToolStripMenuItem menuItem ||
+                menuItem.Tag is not BookmarkItem item)
+            {
+                return;
+            }
+
+            if (item.Type == BookmarkItemType.Separator)
+                return;
+
+            // フロートメニューを作成
+            ContextMenuStrip contextMenu = new ContextMenuStrip();
+
+            // --------------------------------------------------------
+            // 右クリックした項目名を表示
+            // --------------------------------------------------------
+            string titleText = item.Type == BookmarkItemType.Group
+                ? "📁 " + item.Name
+                : "🔖 " + item.Name;
+
+            ToolStripLabel titleLabel =
+                new ToolStripLabel(titleText);
+
+            titleLabel.Font = new Font(
+                contextMenu.Font,
+                FontStyle.Bold);
+
+            titleLabel.Enabled = false;
+
+            contextMenu.Items.Add(titleLabel);
+
+            // 区切り線
+            contextMenu.Items.Add(new ToolStripSeparator());
+
+            // --------------------------------------------------------
+            // 編集
+            // --------------------------------------------------------
+            ToolStripMenuItem editMenu =
+                new ToolStripMenuItem("編集");
+
+            editMenu.Click += (_, _) =>
+            {
+                EditBookmarkMenuItem(item);
+            };
+
+            contextMenu.Items.Add(editMenu);
+
+            // --------------------------------------------------------
+            // 削除
+            // --------------------------------------------------------
+            ToolStripMenuItem deleteMenu =
+                new ToolStripMenuItem("削除");
+
+            deleteMenu.Click += (_, _) =>
+            {
+                DeleteBookmarkMenuItem(item);
+            };
+
+            contextMenu.Items.Add(deleteMenu);
+
+            // マウスポインターの位置に表示
+            contextMenu.Show(Cursor.Position);
+        }
+
+
+        /*
+        private void BookmarkMenuItem_MouseUp(object? sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Right ||
+                sender is not ToolStripMenuItem menuItem ||
+                menuItem.Tag is not BookmarkItem item)
+            {
+                return;
+            }
+
+            // セパレーターは対象外
+            if (item.Type == BookmarkItemType.Separator)
+                return;
+
+            ContextMenuStrip contextMenu = new ContextMenuStrip();
+
+            ToolStripMenuItem editMenu =
+                new ToolStripMenuItem("編集");
+
+            ToolStripMenuItem deleteMenu =
+                new ToolStripMenuItem("削除");
+
+            editMenu.Click += (_, _) => EditBookmarkMenuItem(item);
+            deleteMenu.Click += (_, _) => DeleteBookmarkMenuItem(item);
+
+            contextMenu.Items.Add(editMenu);
+            contextMenu.Items.Add(deleteMenu);
+
+            // 画面上のマウス位置に表示
+            contextMenu.Show(Cursor.Position);
+        }
+        */
+
+        // ============================================================
+        // ブックマークメニューの編集
+        // ============================================================
+        private void EditBookmarkMenuItem(BookmarkItem item)
+        {
+            // グループ名の編集
+            if (item.Type == BookmarkItemType.Group)
+            {
+                using Form dialog = new Form
+                {
+                    Text = "グループ名の編集",
+                    Width = 380,
+                    Height = 150,
+                    StartPosition = FormStartPosition.CenterParent,
+                    FormBorderStyle = FormBorderStyle.FixedDialog,
+                    MaximizeBox = false,
+                    MinimizeBox = false
+                };
+
+                TextBox nameBox = new TextBox
+                {
+                    Left = 15,
+                    Top = 15,
+                    Width = 335,
+                    Text = item.Name
+                };
+
+                Button okButton = new Button
+                {
+                    Text = "OK",
+                    Left = 185,
+                    Top = 55,
+                    Width = 75,
+                    DialogResult = DialogResult.OK
+                };
+
+                Button cancelButton = new Button
+                {
+                    Text = "キャンセル",
+                    Left = 275,
+                    Top = 55,
+                    Width = 75,
+                    DialogResult = DialogResult.Cancel
+                };
+
+                dialog.Controls.Add(nameBox);
+                dialog.Controls.Add(okButton);
+                dialog.Controls.Add(cancelButton);
+
+                dialog.AcceptButton = okButton;
+                dialog.CancelButton = cancelButton;
+
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+
+                string newName = nameBox.Text.Trim();
+
+                if (string.IsNullOrWhiteSpace(newName))
+                {
+                    MessageBox.Show("グループ名を入力してください。");
+                    return;
+                }
+
+                bool duplicate = _bookmarkData.Items.Any(
+                    x => x.Type == BookmarkItemType.Group &&
+                         !ReferenceEquals(x, item) &&
+                         string.Equals(
+                             x.Name,
+                             newName,
+                             StringComparison.OrdinalIgnoreCase));
+
+                if (duplicate)
+                {
+                    MessageBox.Show("同じ名前のグループが既に存在します。");
+                    return;
+                }
+
+                item.Name = newName;
+            }
+            // ブックマークの編集
+            else if (item.Type == BookmarkItemType.Bookmark)
+            {
+                BookmarkItem? currentGroup =
+                    FindBookmarkOwnerGroup(item);
+
+                using Form7 form =
+                    new Form7(_bookmarkData, item, currentGroup);
+
+                if (form.ShowDialog(this) != DialogResult.OK ||
+                    form.ResultBookmark == null)
+                {
+                    return;
+                }
+
+                BookmarkItem edited = form.ResultBookmark;
+                BookmarkItem? newGroup = form.ResultGroup;
+
+                List<BookmarkItem> sourceList =
+                    currentGroup == null
+                        ? _bookmarkData.Items
+                        : currentGroup.Children;
+
+                List<BookmarkItem> destinationList =
+                    newGroup == null
+                        ? _bookmarkData.Items
+                        : newGroup.Children;
+
+                // 所属グループが変更された場合
+                if (!ReferenceEquals(currentGroup, newGroup))
+                {
+                    sourceList.Remove(item);
+                    destinationList.Add(item);
+                }
+
+                // 元のオブジェクトを更新
+                item.Name = edited.Name;
+                item.Path = edited.Path;
+            }
+
+            // 保存・メニュー更新
+            SaveBookmarkData();
+            RefreshBookmarkMenu();
+        }
+
+
+        // ============================================================
+        // ブックマークが所属するグループを取得
+        // ============================================================
+        private BookmarkItem? FindBookmarkOwnerGroup(BookmarkItem bookmark)
+        {
+            foreach (BookmarkItem item in _bookmarkData.Items)
+            {
+                if (item.Type == BookmarkItemType.Group &&
+                    item.Children.Contains(bookmark))
+                {
+                    return item;
+                }
+            }
+
+            return null;
+        }
+
+        // ============================================================
+        // ブックマークメニューの削除
+        // ============================================================
+        private void DeleteBookmarkMenuItem(BookmarkItem item)
+        {
+            string message;
+
+            if (item.Type == BookmarkItemType.Group)
+            {
+                message =
+                    $"グループ「{item.Name}」を削除しますか？\n\n" +
+                    "グループ内のブックマークもすべて削除されます。";
+            }
+            else
+            {
+                message =
+                    $"ブックマーク「{item.Name}」を削除しますか？";
+            }
+
+            DialogResult result = MessageBox.Show(
+                message,
+                "ブックマークの削除",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (result != DialogResult.Yes)
+                return;
+
+            if (item.Type == BookmarkItemType.Group)
+            {
+                // グループごと削除
+                _bookmarkData.Items.Remove(item);
+            }
+            else if (item.Type == BookmarkItemType.Bookmark)
+            {
+                // 所属グループを確認
+                BookmarkItem? ownerGroup =
+                    FindBookmarkOwnerGroup(item);
+
+                if (ownerGroup != null)
+                {
+                    ownerGroup.Children.Remove(item);
+                }
+                else
+                {
+                    _bookmarkData.Items.Remove(item);
+                }
+            }
+
+            // 保存・メニュー更新
+            SaveBookmarkData();
+            RefreshBookmarkMenu();
+        }
+
     }
 }
