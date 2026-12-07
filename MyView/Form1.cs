@@ -96,7 +96,7 @@ namespace MyView
         // 終了時フラグ
         private bool _isClosing;
 
-        // 前回終了時のフォルダ保存
+        // 前回終了時のフォルダー保存
         // C:\Users\ユーザー名\AppData\Local\MyView\LastFolder.txt
         private string LastFolderFilePath =>
             Path.Combine(
@@ -105,7 +105,7 @@ namespace MyView
                 "MyView",
                 "LastFolder.txt");
 
-        // 最近開いたフォルダの保存先
+        // 最近開いたフォルダーの保存先
         // C:\Users\ユーザー名\AppData\Local\MyView\RecentFolder.txt
         private string RecentFolderFilePath =>
             Path.Combine(
@@ -136,7 +136,7 @@ namespace MyView
                 "Bookmark.json");
 
 
-        // 最近開いたフォルダの一覧
+        // 最近開いたフォルダーの一覧
         private readonly List<string> _recentFolders = new List<string>();
 
         // 履歴の最大保存件数
@@ -163,7 +163,7 @@ namespace MyView
         // treeViewFoldersホバー中ノード
         private TreeNode? hoverNode = null;
 
-        // 右クリックしたフォルダ
+        // 右クリックしたフォルダー
         private TreeNode? contextMenuNode;
 
         // コンテキストメニュー用ブックマーク
@@ -289,7 +289,7 @@ namespace MyView
             folderUpdate.ShortcutKeys = Keys.F5;
             // Ctrl+P 一覧印刷(ショートカットキー)
             printMenu.ShortcutKeys = Keys.Control | Keys.P;
-            // フォルダツリー表示・非表示(ショートカットキー)
+            // フォルダーツリー表示・非表示(ショートカットキー)
             foldertreeMenu.ShortcutKeys = Keys.Control | Keys.F;
             // 情報ボックス表示・非表示(ショートカットキー)
             infoboxMenu.ShortcutKeys = Keys.Control | Keys.I;
@@ -301,7 +301,7 @@ namespace MyView
             // ブックマークメニューを開いたとき
             bookMarkMenu.DropDownOpening += bookMarkMenu_DropDownOpening;
 
-            // 最近開いたフォルダの履歴を読み込む
+            // 最近開いたフォルダーの履歴を読み込む
             LoadRecentFolders();
 
             // ブックマークを読み込む
@@ -325,7 +325,7 @@ namespace MyView
                 return;
             }
 
-            // 起動時に前回のフォルダを復元
+            // 起動時に前回のフォルダーを復元
             await RestoreLastFolderAsync();
         }
 
@@ -421,7 +421,7 @@ namespace MyView
 
 
         // ============================================================
-        // 前回のフォルダを復元
+        // 前回のフォルダーを復元
         // ============================================================
         private async Task RestoreLastFolderAsync()
         {
@@ -704,12 +704,12 @@ namespace MyView
                         /*
                         string menuText = folderExists
                             ? "🔖 " + item.Name
-                            : "🔖 " + item.Name + "（フォルダなし）";
+                            : "🔖 " + item.Name + "（フォルダーなし）";
                         */
 
                         string menuText = folderExists
                             ? item.Name
-                            : item.Name + "（フォルダなし）";
+                            : item.Name + "（フォルダーなし）";
 
                         ToolStripMenuItem bookmarkMenu = new ToolStripMenuItem(menuText);
 
@@ -722,10 +722,10 @@ namespace MyView
                         // 元のブックマークデータを保持
                         bookmarkMenu.Tag = item;
 
-                        // フォルダの場所をツールチップに表示
+                        // フォルダーの場所をツールチップに表示
                         bookmarkMenu.ToolTipText = item.Path;
 
-                        // 存在しないフォルダは選択不可
+                        // 存在しないフォルダーは選択不可
                         bookmarkMenu.Enabled = folderExists;
 
                         // クリックイベント
@@ -823,7 +823,7 @@ namespace MyView
         }
 
         // ============================================================
-        // フォルダ展開
+        // フォルダー展開
         // ============================================================
         private void TreeViewFolders_BeforeExpand(object sender, TreeViewCancelEventArgs e)
         {
@@ -848,7 +848,7 @@ namespace MyView
             {
                 var dirInfo = new DirectoryInfo(path);
 
-                // 画像のファイル名ソート用クラスを利用してフォルダをソート
+                // 画像のファイル名ソート用クラスを利用してフォルダーをソート
                 foreach (var dir in dirInfo.GetDirectories()
                     .Where(d => (d.Attributes & FileAttributes.Hidden) == 0)
                     .OrderBy(d => d.Name, new NaturalStringComparer()))
@@ -865,20 +865,20 @@ namespace MyView
             }
             catch (UnauthorizedAccessException)
             {
-                // アクセスできないフォルダは無視
+                // アクセスできないフォルダーは無視
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
                     ex.Message,
-                    "フォルダ取得エラー",
+                    "フォルダー取得エラー",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
 
         // ============================================================
-        // 最近開いたフォルダの履歴を読み込む
+        // 最近開いたフォルダーの履歴を読み込む
         // ============================================================
         private void LoadRecentFolders()
         {
@@ -899,11 +899,11 @@ namespace MyView
                     if (string.IsNullOrWhiteSpace(folderPath))
                         continue;
 
-                    // フォルダが存在しない場合は除外
+                    // フォルダーが存在しない場合は除外
                     if (!Directory.Exists(folderPath))
                         continue;
 
-                    // 画像ファイルがないフォルダは除外
+                    // 画像ファイルがないフォルダーは除外
                     try
                     {
                         bool hasImage = Directory.EnumerateFiles(folderPath)
@@ -916,7 +916,7 @@ namespace MyView
                     }
                     catch
                     {
-                        // アクセスできないフォルダは除外
+                        // アクセスできないフォルダーは除外
                         continue;
                     }
 
@@ -939,7 +939,7 @@ namespace MyView
             catch (Exception ex)
             {
                 Debug.WriteLine(
-                    "最近開いたフォルダの読み込みエラー: " + ex.Message);
+                    "最近開いたフォルダーの読み込みエラー: " + ex.Message);
             }
 
             // 不要な履歴を整理して保存
@@ -949,7 +949,7 @@ namespace MyView
         }
 
         // ============================================================
-        // 最近開いたフォルダの履歴を保存
+        // 最近開いたフォルダーの履歴を保存
         // ============================================================
         private void SaveRecentFolders()
         {
@@ -967,12 +967,12 @@ namespace MyView
             catch (Exception ex)
             {
                 Debug.WriteLine(
-                    "最近開いたフォルダの保存エラー: " + ex.Message);
+                    "最近開いたフォルダーの保存エラー: " + ex.Message);
             }
         }
 
         // ============================================================
-        // 最近開いたフォルダに追加
+        // 最近開いたフォルダーに追加
         // ============================================================
         private void AddRecentFolder(string folderPath)
         {
@@ -1015,13 +1015,13 @@ namespace MyView
         }
 
         // ============================================================
-        // 最近開いたフォルダのメニューを更新
+        // 最近開いたフォルダーのメニューを更新
         // ============================================================
         private void UpdateRecentFolderMenu()
         {
             recentfolderMenu.DropDownItems.Clear();
 
-            // 存在するフォルダだけ残す
+            // 存在するフォルダーだけ残す
             _recentFolders.RemoveAll(path => !Directory.Exists(path));
 
             // 履歴がない場合
@@ -1095,7 +1095,7 @@ namespace MyView
         }
 
         // ============================================================
-        // 最近開いたフォルダのメニューをクリック
+        // 最近開いたフォルダーのメニューをクリック
         // ============================================================
         private async void RecentFolderMenuItem_Click(object? sender, EventArgs e)
         {
@@ -1110,8 +1110,8 @@ namespace MyView
             if (!Directory.Exists(folderPath))
             {
                 MessageBox.Show(
-                    "指定されたフォルダは存在しません。",
-                    "フォルダが見つかりません",
+                    "指定されたフォルダーは存在しません。",
+                    "フォルダーが見つかりません",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
 
@@ -1119,7 +1119,7 @@ namespace MyView
                 return;
             }
 
-            // フォルダーツリーで対象フォルダを探す
+            // フォルダーツリーで対象フォルダーを探す
             TreeNode? node = FindAndExpandTreeNode(folderPath);
 
             if (node != null)
@@ -1143,7 +1143,7 @@ namespace MyView
                 pathTxt.Text = folderPath;
             }
 
-            // フォルダの画像一覧を読み込む
+            // フォルダーの画像一覧を読み込む
             await LoadFolderAsync(folderPath);
         }
 
@@ -1153,7 +1153,7 @@ namespace MyView
         private void ClearRecentFolder()
         {
             var result = MessageBox.Show(
-                "最近開いたフォルダの履歴をすべて削除しますか？",
+                "最近開いたフォルダーの履歴をすべて削除しますか？",
                 "履歴のクリア",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
@@ -1177,7 +1177,7 @@ namespace MyView
 
                 /*
                 MessageBox.Show(
-                    "最近開いたフォルダの履歴を削除しました。",
+                    "最近開いたフォルダーの履歴を削除しました。",
                     "履歴のクリア",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -1195,7 +1195,7 @@ namespace MyView
         }
 
         // ============================================================
-        // フォルダ選択
+        // フォルダー選択
         // ============================================================
         private async void TreeViewFolders_AfterSelect(object sender, TreeViewEventArgs e)
         {
@@ -1216,7 +1216,7 @@ namespace MyView
         }
 
         // ============================================================
-        // フォルダ読み込み
+        // フォルダー読み込み
         // ============================================================
         private async Task LoadFolderAsync(string folderPath)
         {
@@ -1232,7 +1232,7 @@ namespace MyView
 
             if (!Directory.Exists(folderPath))
             {
-                StatusLabel1.Text = "フォルダが存在しません。";
+                StatusLabel1.Text = "フォルダーが存在しません。";
                 printMenu.Enabled = false;
                 return;
             }
@@ -1420,7 +1420,7 @@ namespace MyView
             }
             catch (OperationCanceledException)
             {
-                // フォルダ変更などによるキャンセルは正常
+                // フォルダー変更などによるキャンセルは正常
             }
             catch (Exception ex)
             {
@@ -1730,7 +1730,7 @@ namespace MyView
             // 一旦クリア
             ClearImages();
 
-            // 現在のフォルダ
+            // 現在のフォルダー
             string? selectedPath = treeViewFolders.SelectedNode?.Tag?.ToString();
 
             if (string.IsNullOrEmpty(selectedPath))
@@ -2194,7 +2194,7 @@ namespace MyView
         // ============================================================
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
-            // 最後に表示していたフォルダを保存
+            // 最後に表示していたフォルダーを保存
             try
             {
                 string? selectedPath = treeViewFolders.SelectedNode?.Tag?.ToString();
@@ -2244,7 +2244,7 @@ namespace MyView
         }
 
         // ============================================================
-        // フォルダパスのテキストボックスをクリックすると全選択
+        // フォルダーパスのテキストボックスをクリックすると全選択
         // 全選択中に再クリックしたら、全選択を解除
         // ============================================================
         private void pathTxt_Click(object sender, EventArgs e)
@@ -2266,23 +2266,23 @@ namespace MyView
         }
 
         // ============================================================
-        // 設定ファイル保存フォルダを開く
+        // 設定ファイル保存フォルダーを開く
         // ============================================================
         private void SettingFolderMenu_Click(object sender, EventArgs e)
         {
             try
             {
-                // 設定ファイルの保存フォルダを取得
+                // 設定ファイルの保存フォルダーを取得
                 string? folderPath = Path.GetDirectoryName(LastFolderFilePath);
 
                 if (string.IsNullOrEmpty(folderPath))
                     return;
 
-                // フォルダが存在するか確認
+                // フォルダーが存在するか確認
                 if (!Directory.Exists(folderPath))
                 {
                     MessageBox.Show(
-                        "設定フォルダが見つかりません。",
+                        "設定フォルダーが見つかりません。",
                         "確認",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
@@ -2524,7 +2524,7 @@ namespace MyView
         }
 
         // ============================================================
-        // フォルダツリーをクリックしたとき
+        // フォルダーツリーをクリックしたとき
         // ============================================================
         private void foldertreeMenu_Click(object sender, EventArgs e)
         {
@@ -2695,7 +2695,7 @@ namespace MyView
             // x座標、Y座標、幅、高さ を指定
             Rectangle rowRect = new Rectangle(
                 0, // x座標(左端から塗る)
-                e.Bounds.Top, // y座標(今描画しているフォルダの上端)
+                e.Bounds.Top, // y座標(今描画しているフォルダーの上端)
                 treeViewFolders.Width - 1, // 幅(TreeViewの全幅)
                 treeViewFolders.ItemHeight - 1 // 高さ(TreeViewの全高)
             );
@@ -2908,7 +2908,7 @@ namespace MyView
                     g, // 描画先の Graphics オブジェクト
                     e.Node.Text, // 描画する文字列
                     nodeFont, // フォント
-                    textRect, // フォルダ名を書く範囲
+                    textRect, // フォルダー名を書く範囲
                     foreColor, // 色
                     TextFormatFlags.VerticalCenter | // 縦方向中央揃え
                     TextFormatFlags.Left | // 左寄せ
@@ -3004,12 +3004,12 @@ namespace MyView
 
                 if (Directory.Exists(path))
                 {
-                    // フォルダパスの場合
+                    // フォルダーパスの場合
                     folderPath = path;
                 }
                 else
                 {
-                    // ファイルパスの場合は親フォルダ
+                    // ファイルパスの場合は親フォルダー
                     folderPath = Path.GetDirectoryName(path);
                 }
 
@@ -3026,7 +3026,7 @@ namespace MyView
                 else
                 {
                     MessageBox.Show(
-                        "指定されたフォルダが見つかりません。",
+                        "指定されたフォルダーが見つかりません。",
                         "確認",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
@@ -3035,7 +3035,7 @@ namespace MyView
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"フォルダを開けませんでした。\r\n\r\n{ex.Message}",
+                    $"フォルダーを開けませんでした。\r\n\r\n{ex.Message}",
                     "エラー",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
@@ -3180,20 +3180,20 @@ namespace MyView
         }
 
         // ============================================================
-        // imageThumbnailViewerへファイル・フォルダをドロップしたとき
+        // imageThumbnailViewerへファイル・フォルダーをドロップしたとき
         // ============================================================
         private void ImageThumbnailViewer1_FileDropped(object? sender, DragEventArgs e)
         {
             try
             {
-                // ドロップされたファイル・フォルダのパス一覧を取得
+                // ドロップされたファイル・フォルダーのパス一覧を取得
                 if (e.Data?.GetData(DataFormats.FileDrop) is string[] paths)
                 {
                     foreach (string droppedPath in paths)
                     {
                         string targetFolderPath = "";
 
-                        // フォルダかどうかを判定
+                        // フォルダーかどうかを判定
                         if (Directory.Exists(droppedPath))
                         {
                             targetFolderPath = droppedPath;
@@ -3212,7 +3212,7 @@ namespace MyView
 
                         pathTxt.Text = targetFolderPath;
 
-                        // Enterキーが押された前提でフォルダ読み込み処理を実行
+                        // Enterキーが押された前提でフォルダー読み込み処理を実行
                         PathTxt_KeyDown(pathTxt, new KeyEventArgs(Keys.Enter));
                     }
                 }
@@ -3261,13 +3261,13 @@ namespace MyView
         private void addBookMarkMenu_Click(object sender, EventArgs e)
 
         {
-            // 現在選択されているフォルダ
+            // 現在選択されているフォルダー
             string? currentPath = treeViewFolders.SelectedNode?.Tag?.ToString();
 
             if (string.IsNullOrWhiteSpace(currentPath) || !Directory.Exists(currentPath))
             {
                 MessageBox.Show(
-                    "ブックマークに追加するフォルダを選択してください。",
+                    "ブックマークに追加するフォルダーを選択してください。",
                     "ブックマーク",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -3353,11 +3353,11 @@ namespace MyView
 
             string folderPath = bookmark.Path;
 
-            // フォルダの存在確認
+            // フォルダーの存在確認
             if (!Directory.Exists(folderPath))
             {
                 MessageBox.Show(
-                    "ブックマーク先のフォルダが存在しません。\n\n" + folderPath,
+                    "ブックマーク先のフォルダーが存在しません。\n\n" + folderPath,
                     "ブックマーク",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -3365,13 +3365,13 @@ namespace MyView
                 return;
             }
 
-            // TreeViewから対象フォルダを探して選択
+            // TreeViewから対象フォルダーを探して選択
             TreeNode? targetNode = FindFolderTreeNode(folderPath);
 
             if (targetNode == null)
             {
                 MessageBox.Show(
-                    "フォルダツリーからブックマーク先を見つけられませんでした。",
+                    "フォルダーツリーからブックマーク先を見つけられませんでした。",
                     "ブックマーク",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -3382,12 +3382,12 @@ namespace MyView
             // 対象ノードを選択
             treeViewFolders.SelectedNode = targetNode;
 
-            // 対象フォルダが見える位置までスクロール
+            // 対象フォルダーが見える位置までスクロール
             targetNode.EnsureVisible();
         }
 
         // ============================================================
-        // TreeViewからフォルダノードを検索
+        // TreeViewからフォルダーノードを検索
         // ============================================================
         private TreeNode? FindFolderTreeNode(string folderPath)
         {
@@ -3423,7 +3423,7 @@ namespace MyView
                     continue;
                 }
 
-                // ルートフォルダと一致するか
+                // ルートフォルダーと一致するか
                 if (string.Equals(
                     normalizedRootPath,
                     fullPath,
@@ -3432,7 +3432,7 @@ namespace MyView
                     return rootNode;
                 }
 
-                // ルートフォルダ配下なら、階層をたどる
+                // ルートフォルダー配下なら、階層をたどる
                 string prefix = normalizedRootPath + Path.DirectorySeparatorChar;
 
                 if (fullPath.StartsWith(
@@ -3773,7 +3773,7 @@ namespace MyView
             conMenu1.Items.Add(conMenu1BookmarkMenu);
 
             // --------------------------------------------------------
-            // conMenu2（フォルダツリー用）
+            // conMenu2（フォルダーツリー用）
             // --------------------------------------------------------
             conMenu2.Items.Add(new ToolStripSeparator());
 

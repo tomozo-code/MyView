@@ -161,14 +161,14 @@
             conMenu2.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
             conMenu2.Items.AddRange(new ToolStripItem[] { reLoad, addBookMarkFolder, explorerOpen, pathCopy });
             conMenu2.Name = "conMenu2";
-            conMenu2.Size = new Size(235, 156);
+            conMenu2.Size = new Size(236, 156);
             // 
             // reLoad
             // 
             reLoad.Image = (Image)resources.GetObject("reLoad.Image");
             reLoad.ImageScaling = ToolStripItemImageScaling.None;
             reLoad.Name = "reLoad";
-            reLoad.Size = new Size(234, 38);
+            reLoad.Size = new Size(235, 38);
             reLoad.Text = "更新(&U)";
             reLoad.ToolTipText = "表示を更新(再読み込み)します。";
             reLoad.Click += reLoad_Click;
@@ -178,8 +178,10 @@
             addBookMarkFolder.Image = (Image)resources.GetObject("addBookMarkFolder.Image");
             addBookMarkFolder.ImageScaling = ToolStripItemImageScaling.None;
             addBookMarkFolder.Name = "addBookMarkFolder";
-            addBookMarkFolder.Size = new Size(234, 38);
-            addBookMarkFolder.Text = "ブックマークに追加...";
+            addBookMarkFolder.Size = new Size(235, 38);
+            addBookMarkFolder.Tag = "フォルダをブックマークに登録します。";
+            addBookMarkFolder.Text = "ブックマークに登録(&B)...";
+            addBookMarkFolder.ToolTipText = "フォルダをブックマークに登録します。";
             addBookMarkFolder.Click += addBookMarkMenu_Click;
             // 
             // explorerOpen
@@ -187,7 +189,7 @@
             explorerOpen.Image = (Image)resources.GetObject("explorerOpen.Image");
             explorerOpen.ImageScaling = ToolStripItemImageScaling.None;
             explorerOpen.Name = "explorerOpen";
-            explorerOpen.Size = new Size(234, 38);
+            explorerOpen.Size = new Size(235, 38);
             explorerOpen.Text = "エクスプローラーで開く...";
             explorerOpen.ToolTipText = "選択中のフォルダをエクスプローラーで開きます。";
             explorerOpen.Click += explorerOpen_Click;
@@ -197,7 +199,7 @@
             pathCopy.Image = (Image)resources.GetObject("pathCopy.Image");
             pathCopy.ImageScaling = ToolStripItemImageScaling.None;
             pathCopy.Name = "pathCopy";
-            pathCopy.Size = new Size(234, 38);
+            pathCopy.Size = new Size(235, 38);
             pathCopy.Text = "パスをコピー";
             pathCopy.ToolTipText = "選択中のパスをクリップボードにコピーします。";
             pathCopy.Click += pathCopy_Click;
@@ -233,7 +235,7 @@
             conMenu1.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
             conMenu1.Items.AddRange(new ToolStripItem[] { conTxtMenu0, addBookMarkFolder2 });
             conMenu1.Name = "conMenu1";
-            conMenu1.Size = new Size(221, 80);
+            conMenu1.Size = new Size(236, 80);
             conMenu1.Opening += ConMenu1_Opening;
             // 
             // conTxtMenu0
@@ -242,14 +244,16 @@
             conTxtMenu0.Image = (Image)resources.GetObject("conTxtMenu0.Image");
             conTxtMenu0.ImageScaling = ToolStripItemImageScaling.None;
             conTxtMenu0.Name = "conTxtMenu0";
-            conTxtMenu0.Size = new Size(220, 38);
+            conTxtMenu0.Size = new Size(235, 38);
             conTxtMenu0.Text = "クリップボードへコピー";
+            conTxtMenu0.ToolTipText = "クリップボードへコピー";
             // 
             // conTxtMenu1
             // 
             conTxtMenu1.Name = "conTxtMenu1";
             conTxtMenu1.Size = new Size(182, 26);
             conTxtMenu1.Text = "フルパス(&1)";
+            conTxtMenu1.ToolTipText = "画像のフルパスをクリップボードにコピーします。";
             conTxtMenu1.Click += ConTxtMenu1_Click;
             // 
             // conTxtMenu2
@@ -257,6 +261,7 @@
             conTxtMenu2.Name = "conTxtMenu2";
             conTxtMenu2.Size = new Size(182, 26);
             conTxtMenu2.Text = "ファイル名(&2)";
+            conTxtMenu2.ToolTipText = "画像のファイル名をクリップボードにコピーします。";
             conTxtMenu2.Click += ConTxtMenu2_Click;
             // 
             // conTxtMenu3
@@ -264,6 +269,7 @@
             conTxtMenu3.Name = "conTxtMenu3";
             conTxtMenu3.Size = new Size(182, 26);
             conTxtMenu3.Text = "フォルダーパス(&3)";
+            conTxtMenu3.ToolTipText = "画像のフォルダーパスをクリップボードにコピーします。";
             conTxtMenu3.Click += ConTxtMenu3_Click;
             // 
             // conTxtMenu4
@@ -271,6 +277,7 @@
             conTxtMenu4.Name = "conTxtMenu4";
             conTxtMenu4.Size = new Size(182, 26);
             conTxtMenu4.Text = "画像(&4)";
+            conTxtMenu4.ToolTipText = "画像をクリップボードにコピーします。";
             conTxtMenu4.Click += ConTxtMenu4_Click;
             // 
             // conTxtMenu5
@@ -278,6 +285,7 @@
             conTxtMenu5.Name = "conTxtMenu5";
             conTxtMenu5.Size = new Size(182, 26);
             conTxtMenu5.Text = "拡張子(&5)";
+            conTxtMenu5.ToolTipText = "画像の拡張子をクリップボードにコピーします。";
             conTxtMenu5.Click += ConTxtMenu5_Click;
             // 
             // conTxtMenu6
@@ -285,6 +293,7 @@
             conTxtMenu6.Name = "conTxtMenu6";
             conTxtMenu6.Size = new Size(182, 26);
             conTxtMenu6.Text = "ファイルサイズ(&6)";
+            conTxtMenu6.ToolTipText = "画像のファイルサイズをクリップボードにコピーします。";
             conTxtMenu6.Click += ConTxtMenu6_Click;
             // 
             // conTxtMenu7
@@ -292,6 +301,7 @@
             conTxtMenu7.Name = "conTxtMenu7";
             conTxtMenu7.Size = new Size(182, 26);
             conTxtMenu7.Text = "画像サイズ(&7)";
+            conTxtMenu7.ToolTipText = "画像サイズをクリップボードにコピーします。";
             conTxtMenu7.Click += ConTxtMenu7_Click;
             // 
             // conTxtMenu8
@@ -299,6 +309,7 @@
             conTxtMenu8.Name = "conTxtMenu8";
             conTxtMenu8.Size = new Size(182, 26);
             conTxtMenu8.Text = "更新日時(&8)";
+            conTxtMenu8.ToolTipText = "画像の更新日時をクリップボードにコピーします。";
             conTxtMenu8.Click += ConTxtMenu8_Click;
             // 
             // conTxtMenu9
@@ -306,6 +317,7 @@
             conTxtMenu9.Name = "conTxtMenu9";
             conTxtMenu9.Size = new Size(182, 26);
             conTxtMenu9.Text = "作成日時(&9)";
+            conTxtMenu9.ToolTipText = "画像の作成日時をクリップボードにコピーします。";
             conTxtMenu9.Click += ConTxtMenu9_Click;
             // 
             // addBookMarkFolder2
@@ -313,8 +325,10 @@
             addBookMarkFolder2.Image = (Image)resources.GetObject("addBookMarkFolder2.Image");
             addBookMarkFolder2.ImageScaling = ToolStripItemImageScaling.None;
             addBookMarkFolder2.Name = "addBookMarkFolder2";
-            addBookMarkFolder2.Size = new Size(220, 38);
-            addBookMarkFolder2.Text = "ブックマークに追加...";
+            addBookMarkFolder2.Size = new Size(235, 38);
+            addBookMarkFolder2.Tag = "フォルダをブックマークに登録します。";
+            addBookMarkFolder2.Text = "ブックマークに登録(&B)...";
+            addBookMarkFolder2.ToolTipText = "フォルダーをブックマークに登録します。";
             addBookMarkFolder2.Click += addBookMarkMenu_Click;
             // 
             // panel1
@@ -366,7 +380,7 @@
             printMenu.Image = (Image)resources.GetObject("printMenu.Image");
             printMenu.ImageScaling = ToolStripItemImageScaling.None;
             printMenu.Name = "printMenu";
-            printMenu.Size = new Size(238, 38);
+            printMenu.Size = new Size(248, 38);
             printMenu.Text = "一覧印刷(&P)...";
             printMenu.ToolTipText = "一覧印刷のプレビューを表示します。";
             printMenu.Click += printMenu_Click;
@@ -376,16 +390,16 @@
             recentfolderMenu.Image = (Image)resources.GetObject("recentfolderMenu.Image");
             recentfolderMenu.ImageScaling = ToolStripItemImageScaling.None;
             recentfolderMenu.Name = "recentfolderMenu";
-            recentfolderMenu.Size = new Size(238, 38);
-            recentfolderMenu.Text = "最近開いたフォルダ(&R)";
-            recentfolderMenu.ToolTipText = "最近開いたフォルダを表示します。";
+            recentfolderMenu.Size = new Size(248, 38);
+            recentfolderMenu.Text = "最近開いたフォルダー(&R)";
+            recentfolderMenu.ToolTipText = "最近開いたフォルダーを表示します。";
             // 
             // exitMenu
             // 
             exitMenu.Image = (Image)resources.GetObject("exitMenu.Image");
             exitMenu.ImageScaling = ToolStripItemImageScaling.None;
             exitMenu.Name = "exitMenu";
-            exitMenu.Size = new Size(238, 38);
+            exitMenu.Size = new Size(248, 38);
             exitMenu.Text = "終了(&X)";
             exitMenu.ToolTipText = "一覧帖を終了します。";
             exitMenu.Click += exitMenu_Click;
@@ -402,7 +416,7 @@
             folderUpdate.Image = (Image)resources.GetObject("folderUpdate.Image");
             folderUpdate.ImageScaling = ToolStripItemImageScaling.None;
             folderUpdate.Name = "folderUpdate";
-            folderUpdate.Size = new Size(194, 38);
+            folderUpdate.Size = new Size(205, 38);
             folderUpdate.Text = "更新(&U)";
             folderUpdate.ToolTipText = "表示を更新(再読み込み)します。";
             folderUpdate.Click += folderUpdate_Click;
@@ -410,7 +424,7 @@
             // toolStripSeparator1
             // 
             toolStripSeparator1.Name = "toolStripSeparator1";
-            toolStripSeparator1.Size = new Size(191, 6);
+            toolStripSeparator1.Size = new Size(202, 6);
             // 
             // foldertreeMenu
             // 
@@ -419,9 +433,9 @@
             foldertreeMenu.Image = (Image)resources.GetObject("foldertreeMenu.Image");
             foldertreeMenu.ImageScaling = ToolStripItemImageScaling.None;
             foldertreeMenu.Name = "foldertreeMenu";
-            foldertreeMenu.Size = new Size(194, 38);
-            foldertreeMenu.Text = "フォルダツリー(&F)";
-            foldertreeMenu.ToolTipText = "フォルダツリーの表示・非表示を切り替えます。";
+            foldertreeMenu.Size = new Size(205, 38);
+            foldertreeMenu.Text = "フォルダーツリー(&F)";
+            foldertreeMenu.ToolTipText = "フォルダーツリーの表示・非表示を切り替えます。";
             foldertreeMenu.Click += foldertreeMenu_Click;
             // 
             // infoboxMenu
@@ -431,7 +445,7 @@
             infoboxMenu.Image = (Image)resources.GetObject("infoboxMenu.Image");
             infoboxMenu.ImageScaling = ToolStripItemImageScaling.None;
             infoboxMenu.Name = "infoboxMenu";
-            infoboxMenu.Size = new Size(194, 38);
+            infoboxMenu.Size = new Size(205, 38);
             infoboxMenu.Text = "情報ボックス(&I)";
             infoboxMenu.ToolTipText = "情報ボックスの表示・非表示を切り替えます。";
             infoboxMenu.Click += infoboxMenu_Click;
@@ -439,14 +453,14 @@
             // toolStripSeparator2
             // 
             toolStripSeparator2.Name = "toolStripSeparator2";
-            toolStripSeparator2.Size = new Size(191, 6);
+            toolStripSeparator2.Size = new Size(202, 6);
             // 
             // LeftRightLayout
             // 
             LeftRightLayout.Image = (Image)resources.GetObject("LeftRightLayout.Image");
             LeftRightLayout.ImageScaling = ToolStripItemImageScaling.None;
             LeftRightLayout.Name = "LeftRightLayout";
-            LeftRightLayout.Size = new Size(194, 38);
+            LeftRightLayout.Size = new Size(205, 38);
             LeftRightLayout.Text = "左右配置";
             LeftRightLayout.ToolTipText = "サムネイルと画像ビューを左右に配置します。";
             LeftRightLayout.Click += LeftRightLayout_Click;
@@ -456,7 +470,7 @@
             TopBottomLayout.Image = (Image)resources.GetObject("TopBottomLayout.Image");
             TopBottomLayout.ImageScaling = ToolStripItemImageScaling.None;
             TopBottomLayout.Name = "TopBottomLayout";
-            TopBottomLayout.Size = new Size(194, 38);
+            TopBottomLayout.Size = new Size(205, 38);
             TopBottomLayout.Text = "上下配置";
             TopBottomLayout.ToolTipText = "サムネイルと画像ビューを上下に配置します。";
             TopBottomLayout.Click += TopBottomLayout_Click;
@@ -466,7 +480,7 @@
             LayoutReset.Image = (Image)resources.GetObject("LayoutReset.Image");
             LayoutReset.ImageScaling = ToolStripItemImageScaling.None;
             LayoutReset.Name = "LayoutReset";
-            LayoutReset.Size = new Size(194, 38);
+            LayoutReset.Size = new Size(205, 38);
             LayoutReset.Text = "配置解除";
             LayoutReset.ToolTipText = "サムネイルと画像ビューの配置を解除します。";
             LayoutReset.Click += LayoutReset_Click;
@@ -484,7 +498,9 @@
             addBookMarkMenu.ImageScaling = ToolStripItemImageScaling.None;
             addBookMarkMenu.Name = "addBookMarkMenu";
             addBookMarkMenu.Size = new Size(235, 38);
-            addBookMarkMenu.Text = "ブックマークに追加(&B)...";
+            addBookMarkMenu.Tag = "フォルダーをブックマークに登録します。";
+            addBookMarkMenu.Text = "ブックマークに登録(&B)...";
+            addBookMarkMenu.ToolTipText = "フォルダーをブックマークに登録します。";
             addBookMarkMenu.Click += addBookMarkMenu_Click;
             // 
             // bookMarkOrganizeMenu
@@ -493,7 +509,9 @@
             bookMarkOrganizeMenu.ImageScaling = ToolStripItemImageScaling.None;
             bookMarkOrganizeMenu.Name = "bookMarkOrganizeMenu";
             bookMarkOrganizeMenu.Size = new Size(235, 38);
+            bookMarkOrganizeMenu.Tag = "登録したブックマークを整理します。";
             bookMarkOrganizeMenu.Text = "ブックマークを整理(&E)...";
+            bookMarkOrganizeMenu.ToolTipText = "登録したブックマークを整理します。";
             bookMarkOrganizeMenu.Click += bookMarkOrganizeMenu_Click;
             // 
             // helpMenu
@@ -508,7 +526,7 @@
             useMenu.Image = (Image)resources.GetObject("useMenu.Image");
             useMenu.ImageScaling = ToolStripItemImageScaling.None;
             useMenu.Name = "useMenu";
-            useMenu.Size = new Size(290, 38);
+            useMenu.Size = new Size(300, 38);
             useMenu.Text = "使い方(&U)...";
             useMenu.ToolTipText = "使い方.pdfを表示します。";
             useMenu.Click += useMenu_Click;
@@ -518,7 +536,7 @@
             verMenu.Image = (Image)resources.GetObject("verMenu.Image");
             verMenu.ImageScaling = ToolStripItemImageScaling.None;
             verMenu.Name = "verMenu";
-            verMenu.Size = new Size(290, 38);
+            verMenu.Size = new Size(300, 38);
             verMenu.Text = "バージョン情報(&A)...";
             verMenu.ToolTipText = "バージョン情報を表示します。";
             verMenu.Click += verMenu_Click;
@@ -528,9 +546,9 @@
             SettingFolderMenu.Image = (Image)resources.GetObject("SettingFolderMenu.Image");
             SettingFolderMenu.ImageScaling = ToolStripItemImageScaling.None;
             SettingFolderMenu.Name = "SettingFolderMenu";
-            SettingFolderMenu.Size = new Size(290, 38);
-            SettingFolderMenu.Text = "設定ファイルのフォルダを開く(&E)";
-            SettingFolderMenu.ToolTipText = "終了時のパスの記録しているフォルダを開きます。";
+            SettingFolderMenu.Size = new Size(300, 38);
+            SettingFolderMenu.Text = "設定ファイルのフォルダーを開く(&E)";
+            SettingFolderMenu.ToolTipText = "終了時のパスの記録しているフォルダーを開きます。";
             SettingFolderMenu.Click += SettingFolderMenu_Click;
             // 
             // toolStripMenuItem1
