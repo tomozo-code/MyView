@@ -161,7 +161,7 @@
             conMenu2.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
             conMenu2.Items.AddRange(new ToolStripItem[] { reLoad, addBookMarkFolder, explorerOpen, pathCopy });
             conMenu2.Name = "conMenu2";
-            conMenu2.Size = new Size(236, 156);
+            conMenu2.Size = new Size(236, 178);
             // 
             // reLoad
             // 
@@ -200,8 +200,8 @@
             pathCopy.ImageScaling = ToolStripItemImageScaling.None;
             pathCopy.Name = "pathCopy";
             pathCopy.Size = new Size(235, 38);
-            pathCopy.Text = "パスをコピー";
-            pathCopy.ToolTipText = "選択中のパスをクリップボードにコピーします。";
+            pathCopy.Text = "フォルダーパスをコピー";
+            pathCopy.ToolTipText = "選択中のフォルダーパスをクリップボードにコピーします。";
             pathCopy.Click += pathCopy_Click;
             // 
             // logTxt
@@ -235,7 +235,7 @@
             conMenu1.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
             conMenu1.Items.AddRange(new ToolStripItem[] { conTxtMenu0, addBookMarkFolder2 });
             conMenu1.Name = "conMenu1";
-            conMenu1.Size = new Size(236, 102);
+            conMenu1.Size = new Size(236, 80);
             conMenu1.Opening += ConMenu1_Opening;
             // 
             // conTxtMenu0
