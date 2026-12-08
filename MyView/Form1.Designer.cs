@@ -235,7 +235,7 @@
             conMenu1.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
             conMenu1.Items.AddRange(new ToolStripItem[] { conTxtMenu0, addBookMarkFolder2 });
             conMenu1.Name = "conMenu1";
-            conMenu1.Size = new Size(236, 80);
+            conMenu1.Size = new Size(236, 102);
             conMenu1.Opening += ConMenu1_Opening;
             // 
             // conTxtMenu0
@@ -246,7 +246,7 @@
             conTxtMenu0.Name = "conTxtMenu0";
             conTxtMenu0.Size = new Size(235, 38);
             conTxtMenu0.Text = "クリップボードにコピー";
-            conTxtMenu0.ToolTipText = "クリップボードへコピー";
+            conTxtMenu0.ToolTipText = "クリップボードにコピー";
             // 
             // conTxtMenu1
             // 
