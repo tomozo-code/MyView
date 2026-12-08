@@ -193,7 +193,7 @@ namespace MyView
         }
 
         // ========================================================
-        // フォルダ名を取得
+        // フォルダー名を取得
         // ========================================================
         private string GetFolderName(string path)
         {
@@ -272,7 +272,7 @@ namespace MyView
             using FolderBrowserDialog dialog = new FolderBrowserDialog();
 
             dialog.Description =
-                "ブックマークに追加するフォルダを選択してください。";
+                "ブックマークに追加するフォルダーを選択してください。";
 
             if (Directory.Exists(pathtextBox.Text))
             {
@@ -283,7 +283,7 @@ namespace MyView
             {
                 pathtextBox.Text = dialog.SelectedPath;
 
-                // 表示名を手動変更していない場合はフォルダ名を反映
+                // 表示名を手動変更していない場合はフォルダー名を反映
                 if (!_nameManuallyEdited)
                 {
                     bookMarkName.Text =
@@ -359,7 +359,7 @@ namespace MyView
                 !Directory.Exists(path))
             {
                 MessageBox.Show(
-                    "有効なフォルダを指定してください。",
+                    "有効なフォルダーを指定してください。",
                     "ブックマーク",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -376,7 +376,7 @@ namespace MyView
             catch
             {
                 MessageBox.Show(
-                    "フォルダパスが正しくありません。",
+                    "フォルダーパスが正しくありません。",
                     "ブックマーク",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -388,7 +388,7 @@ namespace MyView
             if (IsDuplicatePath(path))
             {
                 MessageBox.Show(
-                    "このフォルダは既にブックマークに登録されています。",
+                    "このフォルダーは既にブックマークに登録されています。",
                     "ブックマーク",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);

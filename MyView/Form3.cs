@@ -32,7 +32,7 @@ namespace MyView
         // 画像パス
         private readonly string _imagePath;
 
-        // 現在表示しているフォルダ内の画像一覧
+        // 現在表示しているフォルダー内の画像一覧
         private string[] _imageFiles = Array.Empty<string>();
 
         // 現在表示している画像の番号
@@ -156,7 +156,7 @@ namespace MyView
 
             _imagePath = imagePath;
 
-            // 同じフォルダにある画像を取得
+            // 同じフォルダーにある画像を取得
             LoadImageFileList(imagePath);
 
             pictureBox1.Dock = DockStyle.Fill;
@@ -233,7 +233,7 @@ namespace MyView
         }
 
         // ============================================================
-        // 同じフォルダの画像一覧を取得
+        // 同じフォルダーの画像一覧を取得
         // ============================================================
         private void LoadImageFileList(string imagePath)
         {
@@ -274,8 +274,8 @@ namespace MyView
             try
             {
                 // ----------------------------------------------------
-                // 表示する画像が別フォルダの場合、
-                // 画像一覧もそのフォルダのものに更新する
+                // 表示する画像が別フォルダーの場合、
+                // 画像一覧もそのフォルダーのものに更新する
                 // ----------------------------------------------------
                 string? newFolder = Path.GetDirectoryName(imagePath);
 
@@ -329,7 +329,7 @@ namespace MyView
                 _flipHorizontal = false;
                 _flipVertical = false;
 
-                // フォルダ内の画像を表示している場合、名前を付けて保存を無効にする場合は「false」
+                // フォルダー内の画像を表示している場合、名前を付けて保存を無効にする場合は「false」
                 //_isClipboardImage = false;
                 _isClipboardImage = true;
 
@@ -1060,7 +1060,7 @@ namespace MyView
             if (e.Control && e.KeyCode == Keys.S)
             {
                 // クリップボードから貼り付けた画像のみ名前を付けて保存
-                // ただし、今はフォルダ内のファイルも適用するようにしている
+                // ただし、今はフォルダー内のファイルも適用するようにしている
                 if (_isClipboardImage)
                 {
                     // trueなら
@@ -1563,7 +1563,7 @@ namespace MyView
         private void saveBtn_Click(object sender, EventArgs e)
         {
             // クリップボードから貼り付けた画像のみ名前を付けて保存
-            // ただし、今はフォルダ内のファイルも適用するようにしている
+            // ただし、今はフォルダー内のファイルも適用するようにしている
             if (_isClipboardImage)
             {
                 // trueなら

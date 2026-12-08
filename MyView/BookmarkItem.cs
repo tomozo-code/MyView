@@ -23,7 +23,7 @@ public class BookmarkItem
     // 表示名
     public string Name { get; set; } = "";
 
-    // フォルダパス（Bookmarkの場合のみ使用）
+    // フォルダーパス（Bookmarkの場合のみ使用）
     public string Path { get; set; } = "";
 
     // グループ内のブックマーク

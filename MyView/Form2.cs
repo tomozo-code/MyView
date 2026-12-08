@@ -60,11 +60,11 @@ namespace MyView
             this.AcceptButton = OkBtn;
 
             UseTxtBox.Text = "簡単な使い方、サードパーティライセンスの情報を表示します。" + Environment.NewLine +
-                "・フォルダ内の画像がサムネイル表示されます。" + Environment.NewLine +
-                "・フォルダをブックマークに追加(登録)すると素早くアクセスすることができます。" + Environment.NewLine +
+                "・フォルダー内の画像がサムネイル表示されます。" + Environment.NewLine +
+                "・フォルダーをブックマークに追加(登録)すると素早くアクセスすることができます。" + Environment.NewLine +
                 "・サムネイルをダブルクリックすると画像単体が画像ビューに表示されます。" + Environment.NewLine +
-                "・最近開いたフォルダの履歴(10件)が登録されます。" + Environment.NewLine +
-                "・フォルダ内の画像を一覧印刷します。";
+                "・最近開いたフォルダーの履歴(10件)が登録されます。" + Environment.NewLine +
+                "・フォルダー内の画像を一覧印刷します。";
 
             linkLabel1.Tag = "既定のブラウザで " + linkLabel1.Text + " を開きます";
 
@@ -154,11 +154,11 @@ namespace MyView
             {
                 case "簡単な使い方":
                     UseTxtBox.Text = "簡単な使い方、サードパーティライセンスの情報を表示します。" + Environment.NewLine +
-                        "・フォルダ内の画像がサムネイル表示されます。" + Environment.NewLine +
-                        "・フォルダをブックマークに追加(登録)すると素早くアクセスすることができます。" + Environment.NewLine +
+                        "・フォルダー内の画像がサムネイル表示されます。" + Environment.NewLine +
+                        "・フォルダーをブックマークに追加(登録)すると素早くアクセスすることができます。" + Environment.NewLine +
                         "・サムネイルをダブルクリックすると画像単体が画像ビューに表示されます。" + Environment.NewLine +
-                        "・最近開いたフォルダの履歴(10件)が登録されます。" + Environment.NewLine +
-                        "・フォルダ内の画像を一覧印刷します。";
+                        "・最近開いたフォルダーの履歴(10件)が登録されます。" + Environment.NewLine +
+                        "・フォルダー内の画像を一覧印刷します。";
                     break;
 
                 case "サムネイル":
@@ -174,7 +174,7 @@ namespace MyView
                         "・９キー：作成日時（例：2026/08/08 10:15:22）" + Environment.NewLine +
                         "・画像一覧を印刷(Ctrl＋P)" + Environment.NewLine +
                         "・画像ビュー：サムネイル画像をダブルクリック" + Environment.NewLine +
-                        "・フォルダツリーの表示、非表示(Ctrl+F)" + Environment.NewLine +
+                        "・フォルダーツリーの表示、非表示(Ctrl+F)" + Environment.NewLine +
                         "・情報ボックスの表示、非表示(Ctrl+I)" + Environment.NewLine +
                         "・ブックマークに追加(Ctrl+B)" + Environment.NewLine +
                         "・ブックマークの整理(Ctrl+E)";
@@ -204,8 +204,8 @@ namespace MyView
                     break;
 
                 case "画像一覧印刷":
-                    UseTxtBox.Text = "選択中のフォルダ内の画像を一覧印刷(印刷プレビュー)します。" + Environment.NewLine +
-                        "・メインウィンドウ(サムネイル)にてフォルダを選択し、「ファイル(F) - 一覧印刷(P)...」をクリックします。" + Environment.NewLine +
+                    UseTxtBox.Text = "選択中のフォルダー内の画像を一覧印刷(印刷プレビュー)します。" + Environment.NewLine +
+                        "・メインウィンドウ(サムネイル)にてフォルダーを選択し、「ファイル(F) - 一覧印刷(P)...」をクリックします。" + Environment.NewLine +
                         "・前ページ：ホイール上スクロール" + Environment.NewLine +
                         "・次ページ：ホイール下スクロール" + Environment.NewLine +
                         "・拡大：Ctrl＋ホイール上スクロール" + Environment.NewLine +
@@ -231,11 +231,11 @@ namespace MyView
 
                 default:
                     UseTxtBox.Text = "簡単な使い方、サードパーティライセンスの情報を表示します。" + Environment.NewLine +
-                        "・フォルダ内の画像がサムネイル表示されます。" + Environment.NewLine +
-                        "・フォルダをブックマークに追加(登録)すると素早くアクセスすることができます。" + Environment.NewLine +
+                        "・フォルダー内の画像がサムネイル表示されます。" + Environment.NewLine +
+                        "・フォルダーをブックマークに追加(登録)すると素早くアクセスすることができます。" + Environment.NewLine +
                         "・サムネイルをダブルクリックすると画像単体が画像ビューに表示されます。" + Environment.NewLine +
-                        "・最近開いたフォルダの履歴(10件)が登録されます。" + Environment.NewLine +
-                        "・フォルダ内の画像を一覧印刷します。";
+                        "・最近開いたフォルダーの履歴(10件)が登録されます。" + Environment.NewLine +
+                        "・フォルダー内の画像を一覧印刷します。";
                     break;
             }
 
@@ -283,7 +283,7 @@ namespace MyView
             // x座標、Y座標、幅、高さ を指定
             Rectangle rowRect = new Rectangle(
                 0, // x座標(左端から塗る)
-                e.Bounds.Top, // y座標(今描画しているフォルダの上端)
+                e.Bounds.Top, // y座標(今描画しているフォルダーの上端)
                 treeView1.Width - 1, // 幅(TreeViewの全幅)
                 treeView1.ItemHeight - 1 // 高さ(TreeViewの全高)
             );
@@ -496,7 +496,7 @@ namespace MyView
                     g, // 描画先の Graphics オブジェクト
                     e.Node.Text, // 描画する文字列
                     nodeFont, // フォント
-                    textRect, // フォルダ名を書く範囲
+                    textRect, // フォルダー名を書く範囲
                     foreColor, // 色
                     TextFormatFlags.VerticalCenter | // 縦方向中央揃え
                     TextFormatFlags.Left | // 左寄せ

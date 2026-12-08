@@ -2301,7 +2301,7 @@ namespace MyView
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"設定フォルダを開けませんでした。\r\n\r\n{ex.Message}",
+                    $"設定フォルダーを開けませんでした。\r\n\r\n{ex.Message}",
                     "エラー",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);

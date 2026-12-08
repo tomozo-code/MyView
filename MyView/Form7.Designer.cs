@@ -106,7 +106,7 @@
             pathtextBox.Name = "pathtextBox";
             pathtextBox.Size = new Size(299, 29);
             pathtextBox.TabIndex = 5;
-            pathtextBox.Tag = "フォルダのフルパスを入力または参照ボタンから設定します。";
+            pathtextBox.Tag = "フォルダーのフルパスを入力または参照ボタンから設定します。";
             pathtextBox.MouseEnter += Menu_MouseEnter;
             pathtextBox.MouseLeave += Menu_MouseLeave;
             // 

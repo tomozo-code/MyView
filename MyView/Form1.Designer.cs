@@ -179,9 +179,9 @@
             addBookMarkFolder.ImageScaling = ToolStripItemImageScaling.None;
             addBookMarkFolder.Name = "addBookMarkFolder";
             addBookMarkFolder.Size = new Size(235, 38);
-            addBookMarkFolder.Tag = "フォルダをブックマークに登録します。";
+            addBookMarkFolder.Tag = "フォルダーをブックマークに登録します。";
             addBookMarkFolder.Text = "ブックマークに登録(&B)...";
-            addBookMarkFolder.ToolTipText = "フォルダをブックマークに登録します。";
+            addBookMarkFolder.ToolTipText = "フォルダーをブックマークに登録します。";
             addBookMarkFolder.Click += addBookMarkMenu_Click;
             // 
             // explorerOpen
@@ -191,7 +191,7 @@
             explorerOpen.Name = "explorerOpen";
             explorerOpen.Size = new Size(235, 38);
             explorerOpen.Text = "エクスプローラーで開く...";
-            explorerOpen.ToolTipText = "選択中のフォルダをエクスプローラーで開きます。";
+            explorerOpen.ToolTipText = "選択中のフォルダーをエクスプローラーで開きます。";
             explorerOpen.Click += explorerOpen_Click;
             // 
             // pathCopy
@@ -245,7 +245,7 @@
             conTxtMenu0.ImageScaling = ToolStripItemImageScaling.None;
             conTxtMenu0.Name = "conTxtMenu0";
             conTxtMenu0.Size = new Size(235, 38);
-            conTxtMenu0.Text = "クリップボードへコピー";
+            conTxtMenu0.Text = "クリップボードにコピー";
             conTxtMenu0.ToolTipText = "クリップボードへコピー";
             // 
             // conTxtMenu1
@@ -326,7 +326,7 @@
             addBookMarkFolder2.ImageScaling = ToolStripItemImageScaling.None;
             addBookMarkFolder2.Name = "addBookMarkFolder2";
             addBookMarkFolder2.Size = new Size(235, 38);
-            addBookMarkFolder2.Tag = "フォルダをブックマークに登録します。";
+            addBookMarkFolder2.Tag = "フォルダーをブックマークに登録します。";
             addBookMarkFolder2.Text = "ブックマークに登録(&B)...";
             addBookMarkFolder2.ToolTipText = "フォルダーをブックマークに登録します。";
             addBookMarkFolder2.Click += addBookMarkMenu_Click;

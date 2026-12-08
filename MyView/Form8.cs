@@ -25,7 +25,7 @@ namespace MyView
         // OKで確定したデータ
         public BookmarkData? ResultBookmarkData { get; private set; }
 
-        // フォルダパスを保持
+        // フォルダーパスを保持
         private readonly string _currentPath;
 
         // ブックマークTreeViewのホバー中ノード
@@ -984,7 +984,7 @@ namespace MyView
             // x座標、Y座標、幅、高さ を指定
             Rectangle rowRect = new Rectangle(
                 0, // x座標(左端から塗る)
-                e.Bounds.Top, // y座標(今描画しているフォルダの上端)
+                e.Bounds.Top, // y座標(今描画しているフォルダーの上端)
                 bookMarkTreeView.Width - 1, // 幅(TreeViewの全幅)
                 bookMarkTreeView.ItemHeight - 1 // 高さ(TreeViewの全高)
             );
@@ -1197,7 +1197,7 @@ namespace MyView
                     g, // 描画先の Graphics オブジェクト
                     e.Node.Text, // 描画する文字列
                     nodeFont, // フォント
-                    textRect, // フォルダ名を書く範囲
+                    textRect, // フォルダー名を書く範囲
                     foreColor, // 色
                     TextFormatFlags.VerticalCenter | // 縦方向中央揃え
                     TextFormatFlags.Left | // 左寄せ
