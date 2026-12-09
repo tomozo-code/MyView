@@ -444,8 +444,7 @@ namespace MyView
 
                 if (node != null)
                 {
-                    treeViewFolders.SelectedNode =
-                        node;
+                    treeViewFolders.SelectedNode = node;
 
                     node.EnsureVisible();
                 }
@@ -3532,8 +3531,7 @@ namespace MyView
             // --------------------------------------------------------
             // 編集
             // --------------------------------------------------------
-            ToolStripMenuItem editMenu =
-                new ToolStripMenuItem("編集");
+            ToolStripMenuItem editMenu = new ToolStripMenuItem("編集");
 
             editMenu.Click += (_, _) =>
             {
@@ -3545,8 +3543,7 @@ namespace MyView
             // --------------------------------------------------------
             // 削除
             // --------------------------------------------------------
-            ToolStripMenuItem deleteMenu =
-                new ToolStripMenuItem("削除");
+            ToolStripMenuItem deleteMenu = new ToolStripMenuItem("削除");
 
             deleteMenu.Click += (_, _) =>
             {
@@ -3737,8 +3734,7 @@ namespace MyView
             else if (item.Type == BookmarkItemType.Bookmark)
             {
                 // 所属グループを確認
-                BookmarkItem? ownerGroup =
-                    FindBookmarkOwnerGroup(item);
+                BookmarkItem? ownerGroup = FindBookmarkOwnerGroup(item);
 
                 if (ownerGroup != null)
                 {
@@ -3762,7 +3758,29 @@ namespace MyView
         {
             // --------------------------------------------------------
             // conMenu1（サムネイル用）
+            // 固定メニューの上にブックマークを追加
             // --------------------------------------------------------
+
+            // 既存メニューをクリア
+            conMenu1.Items.Clear();
+
+            conMenu1BookmarkMenu = new ToolStripMenuItem("ブックマーク");
+
+            conMenu1BookmarkMenu.Image = Properties.Resources.bookmark_star;
+            conMenu1BookmarkMenu.ImageScaling = ToolStripItemImageScaling.None;
+            conMenu1BookmarkMenu.ToolTipText = "ブックマークに登録したフォルダー内の画像をサムネイル表示します。";
+
+            conMenu1.Items.Add(conMenu1BookmarkMenu);
+
+            conMenu1.Items.Add(new ToolStripSeparator());
+
+            // 固定メニューを末尾に配置
+            // クリップボードにコピー、ブックマークに登録
+            conMenu1.Items.Add(conTxtMenu0);
+            conMenu1.Items.Add(addBookMarkFolder2);
+
+
+            /*
             conMenu1.Items.Add(new ToolStripSeparator());
 
             conMenu1BookmarkMenu = new ToolStripMenuItem("ブックマーク");
@@ -3771,10 +3789,37 @@ namespace MyView
             conMenu1BookmarkMenu.ImageScaling = ToolStripItemImageScaling.None;
 
             conMenu1.Items.Add(conMenu1BookmarkMenu);
+            */
+
 
             // --------------------------------------------------------
             // conMenu2（フォルダーツリー用）
+            // 固定メニューの上にブックマークを追加
             // --------------------------------------------------------
+
+            // 既存メニューをクリア
+            conMenu2.Items.Clear();
+
+            conMenu2BookmarkMenu = new ToolStripMenuItem("ブックマーク");
+
+            conMenu2BookmarkMenu.Image = Properties.Resources.bookmark_star;
+            conMenu2BookmarkMenu.ImageScaling = ToolStripItemImageScaling.None;
+            conMenu2BookmarkMenu.ToolTipText = "ブックマークに登録したフォルダー内の画像をサムネイル表示します。";
+
+
+            conMenu2.Items.Add(conMenu2BookmarkMenu);
+
+            // セパレーター追加
+            conMenu2.Items.Add(new ToolStripSeparator());
+
+            // 固定メニューを末尾に配置
+            // 更新、ブックマークに登録、エクスプローラーで開く、フォルダーパスをコピー
+            conMenu2.Items.Add(reLoad);
+            conMenu2.Items.Add(addBookMarkFolder);
+            conMenu2.Items.Add(explorerOpen);
+            conMenu2.Items.Add(pathCopy);
+
+            /*
             conMenu2.Items.Add(new ToolStripSeparator());
 
             conMenu2BookmarkMenu = new ToolStripMenuItem("ブックマーク");
@@ -3783,6 +3828,8 @@ namespace MyView
             conMenu2BookmarkMenu.ImageScaling = ToolStripItemImageScaling.None;
 
             conMenu2.Items.Add(conMenu2BookmarkMenu);
+            */
+
 
             // メニューを開くときに最新状態へ更新
             conMenu1.Opening += BookmarkContextMenu_Opening;
