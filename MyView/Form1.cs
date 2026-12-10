@@ -2746,7 +2746,7 @@ namespace MyView
             Color lineColor =
                 isSelected
                 ? Color.White
-                : Color.Black;
+                : Color.Blue; // Black;
 
 
             // 線を描くための Pen 作成
@@ -2758,8 +2758,8 @@ namespace MyView
                 // DashStyle.Dash        長い破線
                 // DashStyle.DashDot     一点鎖線
                 // DashStyle.DashDotDot  二点鎖線
-                linePen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dot;
-                //linePen.DashStyle = System.Drawing.Drawing2D.DashStyle.Solid;
+                //linePen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dot;
+                linePen.DashStyle = System.Drawing.Drawing2D.DashStyle.Solid;
                 // 線幅
                 linePen.Width = 1;
                 // 線を線幅の真ん中に書く
@@ -3144,6 +3144,27 @@ namespace MyView
         // ============================================================
         private void ImageThumbnailViewer1_KeyDown(object? sender, KeyEventArgs e)
         {
+            // Enterキー：選択画像をForm3で表示
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+
+                int index = imageThumbnailViewer1.SelectedIndex;
+
+                if (index >= 0 && index < _imageFiles.Count)
+                {
+                    string filePath = _imageFiles[index];
+
+                    if (File.Exists(filePath))
+                    {
+                        OpenImageInPreview(filePath);
+                    }
+                }
+
+                return;
+            }
+
             // 矢印キーは imageThumbnailViewer 側で処理する
             // 選択変更イベントから画像情報とForm3も同期される
             if (e.KeyCode == Keys.Up ||
@@ -3780,18 +3801,6 @@ namespace MyView
             conMenu1.Items.Add(addBookMarkFolder2);
 
 
-            /*
-            conMenu1.Items.Add(new ToolStripSeparator());
-
-            conMenu1BookmarkMenu = new ToolStripMenuItem("ブックマーク");
-
-            conMenu1BookmarkMenu.Image = Properties.Resources.bookmark_star;
-            conMenu1BookmarkMenu.ImageScaling = ToolStripItemImageScaling.None;
-
-            conMenu1.Items.Add(conMenu1BookmarkMenu);
-            */
-
-
             // --------------------------------------------------------
             // conMenu2（フォルダーツリー用）
             // 固定メニューの上にブックマークを追加
@@ -3818,18 +3827,6 @@ namespace MyView
             conMenu2.Items.Add(addBookMarkFolder);
             conMenu2.Items.Add(explorerOpen);
             conMenu2.Items.Add(pathCopy);
-
-            /*
-            conMenu2.Items.Add(new ToolStripSeparator());
-
-            conMenu2BookmarkMenu = new ToolStripMenuItem("ブックマーク");
-
-            conMenu2BookmarkMenu.Image = Properties.Resources.bookmark_star;
-            conMenu2BookmarkMenu.ImageScaling = ToolStripItemImageScaling.None;
-
-            conMenu2.Items.Add(conMenu2BookmarkMenu);
-            */
-
 
             // メニューを開くときに最新状態へ更新
             conMenu1.Opening += BookmarkContextMenu_Opening;

@@ -129,6 +129,9 @@ namespace MyView
             // 初期表示による変更を手動編集として扱わない
             _nameManuallyEdited = false;
 
+            // EnterキーをOKボタンに割り当て
+            this.AcceptButton = OkBtn;
+
             //  EscキーをCancelボタンに割り当て
             this.CancelButton = CancelBtn;
         }

@@ -335,7 +335,7 @@ namespace MyView
             Color lineColor =
                 isSelected
                 ? Color.White
-                : Color.Black;
+                : Color.Blue; // Black;
 
 
             // 線を描くための Pen 作成
@@ -347,8 +347,8 @@ namespace MyView
                 // DashStyle.Dash        長い破線
                 // DashStyle.DashDot     一点鎖線
                 // DashStyle.DashDotDot  二点鎖線
-                linePen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dot;
-                //linePen.DashStyle = System.Drawing.Drawing2D.DashStyle.Solid;
+                //linePen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dot;
+                linePen.DashStyle = System.Drawing.Drawing2D.DashStyle.Solid;
                 // 線幅
                 linePen.Width = 1;
                 // 線を線幅の真ん中に書く
