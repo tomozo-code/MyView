@@ -139,7 +139,7 @@
             OkBtn.Name = "OkBtn";
             OkBtn.Size = new Size(100, 30);
             OkBtn.TabIndex = 0;
-            OkBtn.Tag = "入力を確定し、ブックマークへ追加します。";
+            OkBtn.Tag = "入力を確定し、ブックマークに登録します。";
             OkBtn.Text = "OK";
             OkBtn.UseVisualStyleBackColor = true;
             OkBtn.Click += OkBtn_Click;
@@ -153,7 +153,7 @@
             referenceBtn.Name = "referenceBtn";
             referenceBtn.Size = new Size(75, 29);
             referenceBtn.TabIndex = 6;
-            referenceBtn.Tag = "ブックマークに追加したいパスを参照します。";
+            referenceBtn.Tag = "ブックマークに登録したいパスを参照します。";
             referenceBtn.Text = "参照...";
             referenceBtn.UseVisualStyleBackColor = true;
             referenceBtn.Click += referenceBtn_Click;
@@ -194,7 +194,7 @@
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "Form7";
             StartPosition = FormStartPosition.CenterParent;
-            Text = "ブックマークに追加";
+            Text = "ブックマークに登録";
             panel1.ResumeLayout(false);
             statusStrip1.ResumeLayout(false);
             statusStrip1.PerformLayout();

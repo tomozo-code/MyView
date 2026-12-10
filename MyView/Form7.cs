@@ -5,7 +5,7 @@ using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 // ============================================================
-// ブックマークに追加・編集フォーム
+// ブックマークに登録・編集フォーム
 // ============================================================
 
 namespace MyView
@@ -97,12 +97,12 @@ namespace MyView
 
             // タイトルバーの表示を切り替え
             this.Text = _editingBookmark == null
-                ? "ブックマークに追加"
+                ? "ブックマークに登録"
                 : "ブックマークの編集";
 
             hintTxt = _editingBookmark == null
-                ? "ブックマークに追加します。"
-                : "ブックマークを編集します。";
+                ? "フォルダーをブックマークに登録します。"
+                : "登録されているブックマークを編集します。";
 
             toolStripStatusLabel1.Text = hintTxt;
 
@@ -272,7 +272,7 @@ namespace MyView
             using FolderBrowserDialog dialog = new FolderBrowserDialog();
 
             dialog.Description =
-                "ブックマークに追加するフォルダーを選択してください。";
+                "ブックマークに登録するフォルダーを選択してください。";
 
             if (Directory.Exists(pathtextBox.Text))
             {

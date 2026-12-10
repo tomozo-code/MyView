@@ -37,6 +37,7 @@
             downBtn = new Button();
             upBtn = new Button();
             separatorBtn = new Button();
+            alldeleteBtn = new Button();
             deleteBtn = new Button();
             groupBtn = new Button();
             addBtn = new Button();
@@ -73,6 +74,7 @@
             panel1.Controls.Add(downBtn);
             panel1.Controls.Add(upBtn);
             panel1.Controls.Add(separatorBtn);
+            panel1.Controls.Add(alldeleteBtn);
             panel1.Controls.Add(deleteBtn);
             panel1.Controls.Add(groupBtn);
             panel1.Controls.Add(addBtn);
@@ -99,7 +101,7 @@
             // 
             // downBtn
             // 
-            downBtn.Location = new Point(13, 322);
+            downBtn.Location = new Point(13, 358);
             downBtn.Name = "downBtn";
             downBtn.Size = new Size(120, 30);
             downBtn.TabIndex = 8;
@@ -112,7 +114,7 @@
             // 
             // upBtn
             // 
-            upBtn.Location = new Point(13, 286);
+            upBtn.Location = new Point(13, 322);
             upBtn.Name = "upBtn";
             upBtn.Size = new Size(120, 30);
             upBtn.TabIndex = 7;
@@ -125,7 +127,7 @@
             // 
             // separatorBtn
             // 
-            separatorBtn.Location = new Point(13, 250);
+            separatorBtn.Location = new Point(13, 286);
             separatorBtn.Name = "separatorBtn";
             separatorBtn.Size = new Size(120, 30);
             separatorBtn.TabIndex = 6;
@@ -135,6 +137,19 @@
             separatorBtn.Click += separatorBtn_Click;
             separatorBtn.MouseEnter += Menu_MouseEnter;
             separatorBtn.MouseLeave += Menu_MouseLeave;
+            // 
+            // alldeleteBtn
+            // 
+            alldeleteBtn.Location = new Point(13, 250);
+            alldeleteBtn.Name = "alldeleteBtn";
+            alldeleteBtn.Size = new Size(120, 30);
+            alldeleteBtn.TabIndex = 5;
+            alldeleteBtn.Tag = "ブックマーク、グループ、セパレーターを削除します。";
+            alldeleteBtn.Text = "全削除";
+            alldeleteBtn.UseVisualStyleBackColor = true;
+            alldeleteBtn.Click += alldeleteBtn_Click;
+            alldeleteBtn.MouseEnter += Menu_MouseEnter;
+            alldeleteBtn.MouseLeave += Menu_MouseLeave;
             // 
             // deleteBtn
             // 
@@ -168,8 +183,8 @@
             addBtn.Name = "addBtn";
             addBtn.Size = new Size(120, 30);
             addBtn.TabIndex = 2;
-            addBtn.Tag = "ブックマークに追加します。(ブックマークに追加ダイアログが表示されます。)";
-            addBtn.Text = "追加...";
+            addBtn.Tag = "ブックマークに登録します。(ブックマークに登録ダイアログが表示されます。)";
+            addBtn.Text = "登録...";
             addBtn.UseVisualStyleBackColor = true;
             addBtn.Click += addBtn_Click;
             addBtn.MouseEnter += Menu_MouseEnter;
@@ -209,6 +224,7 @@
             bookMarkTreeView.Size = new Size(180, 218);
             bookMarkTreeView.TabIndex = 0;
             bookMarkTreeView.DrawNode += bookMarkTreeView_DrawNode;
+            bookMarkTreeView.AfterSelect += bookMarkTreeView_AfterSelect;
             bookMarkTreeView.MouseDown += bookMarkTreeView_MouseDown;
             bookMarkTreeView.MouseMove += bookMarkTreeView_MouseMove;
             // 
@@ -271,5 +287,6 @@
         private Button editBtn;
         private ToolStripStatusLabel toolStripStatusLabel1;
         private ToolTip toolTip1;
+        private Button alldeleteBtn;
     }
 }

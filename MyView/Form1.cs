@@ -45,7 +45,7 @@ using System.Windows.Forms;
 // Form4:一覧印刷フォーム(Form1から呼ばれる)
 // Form5:画像印刷フォーム(Form3から呼ばれる)
 // Form6:色彩補正フォーム(Form3から呼ばれる)
-// Form7:ブックマークに追加、編集フォーム(Form1、Form8から呼ばれる)
+// Form7:ブックマークに登録、編集フォーム(Form1、Form8から呼ばれる)
 // Form8:ブックマークを整理するフォーム(Form1から呼ばれる)
 
 // --------------------------------------------------------
@@ -293,7 +293,7 @@ namespace MyView
             foldertreeMenu.ShortcutKeys = Keys.Control | Keys.F;
             // 情報ボックス表示・非表示(ショートカットキー)
             infoboxMenu.ShortcutKeys = Keys.Control | Keys.I;
-            // ブックマークに追加　表示・非表示(ショートカットキー)
+            // ブックマークに登録　表示・非表示(ショートカットキー)
             addBookMarkMenu.ShortcutKeys = Keys.Control | Keys.B;
             // ブックマークの整理　表示・非表示(ショートカットキー)
             bookMarkOrganizeMenu.ShortcutKeys = Keys.Control | Keys.E;
@@ -2500,7 +2500,7 @@ namespace MyView
                 return;
             }
 
-            // Ctrl + B:ブックマークに追加(Form7)
+            // Ctrl + B:ブックマークに登録(Form7)
             if (e.Control && e.KeyCode == Keys.B)
             {
                 addBookMarkMenu_Click(sender, EventArgs.Empty);
@@ -3255,7 +3255,7 @@ namespace MyView
         }
 
         // ============================================================
-        // ブックマークに追加をクリックしたとき
+        // ブックマークに登録をクリックしたとき
         // ============================================================
         private void addBookMarkMenu_Click(object sender, EventArgs e)
 
@@ -3266,7 +3266,7 @@ namespace MyView
             if (string.IsNullOrWhiteSpace(currentPath) || !Directory.Exists(currentPath))
             {
                 MessageBox.Show(
-                    "ブックマークに追加するフォルダーを選択してください。",
+                    "ブックマークに登録するフォルダーを選択してください。",
                     "ブックマーク",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -3311,7 +3311,7 @@ namespace MyView
             RefreshBookmarkMenu();
 
             MessageBox.Show(
-                "ブックマークを追加しました。",
+                "フォルダーをブックマークに登録しました。",
                 "ブックマーク",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);

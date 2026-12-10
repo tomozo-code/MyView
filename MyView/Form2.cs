@@ -61,7 +61,7 @@ namespace MyView
 
             UseTxtBox.Text = "簡単な使い方、サードパーティライセンスの情報を表示します。" + Environment.NewLine +
                 "・フォルダー内の画像がサムネイル表示されます。" + Environment.NewLine +
-                "・フォルダーをブックマークに追加(登録)すると素早くアクセスすることができます。" + Environment.NewLine +
+                "・フォルダーをブックマークに登録すると素早くアクセスすることができます。" + Environment.NewLine +
                 "・サムネイルをダブルクリックすると画像単体が画像ビューに表示されます。" + Environment.NewLine +
                 "・最近開いたフォルダーの履歴(10件)が登録されます。" + Environment.NewLine +
                 "・フォルダー内の画像を一覧印刷します。";
@@ -155,7 +155,7 @@ namespace MyView
                 case "簡単な使い方":
                     UseTxtBox.Text = "簡単な使い方、サードパーティライセンスの情報を表示します。" + Environment.NewLine +
                         "・フォルダー内の画像がサムネイル表示されます。" + Environment.NewLine +
-                        "・フォルダーをブックマークに追加(登録)すると素早くアクセスすることができます。" + Environment.NewLine +
+                        "・フォルダーをブックマークに登録すると素早くアクセスすることができます。" + Environment.NewLine +
                         "・サムネイルをダブルクリックすると画像単体が画像ビューに表示されます。" + Environment.NewLine +
                         "・最近開いたフォルダーの履歴(10件)が登録されます。" + Environment.NewLine +
                         "・フォルダー内の画像を一覧印刷します。";
@@ -176,7 +176,7 @@ namespace MyView
                         "・画像ビュー：サムネイル画像をダブルクリック" + Environment.NewLine +
                         "・フォルダーツリーの表示、非表示(Ctrl+F)" + Environment.NewLine +
                         "・情報ボックスの表示、非表示(Ctrl+I)" + Environment.NewLine +
-                        "・ブックマークに追加(Ctrl+B)" + Environment.NewLine +
+                        "・ブックマークに登録(Ctrl+B)" + Environment.NewLine +
                         "・ブックマークの整理(Ctrl+E)";
                     break;
 
@@ -232,7 +232,7 @@ namespace MyView
                 default:
                     UseTxtBox.Text = "簡単な使い方、サードパーティライセンスの情報を表示します。" + Environment.NewLine +
                         "・フォルダー内の画像がサムネイル表示されます。" + Environment.NewLine +
-                        "・フォルダーをブックマークに追加(登録)すると素早くアクセスすることができます。" + Environment.NewLine +
+                        "・フォルダーをブックマークに登録すると素早くアクセスすることができます。" + Environment.NewLine +
                         "・サムネイルをダブルクリックすると画像単体が画像ビューに表示されます。" + Environment.NewLine +
                         "・最近開いたフォルダーの履歴(10件)が登録されます。" + Environment.NewLine +
                         "・フォルダー内の画像を一覧印刷します。";

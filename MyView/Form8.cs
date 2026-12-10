@@ -173,6 +173,8 @@ namespace MyView
             {
                 bookMarkTreeView.EndUpdate();
             }
+
+            UpdateButtonState();
         }
 
         // ========================================================
@@ -1262,5 +1264,114 @@ namespace MyView
             }
         }
 
+        // ============================================================
+        // 全削除を押したとき
+        // ============================================================
+        private void alldeleteBtn_Click(object sender, EventArgs e)
+        {
+
+            if (_bookmarkData.Items.Count == 0)
+            {
+                return;
+            }
+
+            // 削除確認
+            DialogResult result = MessageBox.Show(
+                "登録されているブックマークをすべて削除します。\n\n" +
+                "グループや区切り線も含めて削除されます。\n" +
+                "よろしいですか？",
+                "ブックマークの全削除",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (result != DialogResult.Yes)
+            {
+                return;
+            }
+
+            // ブックマークをすべて削除
+            _bookmarkData.Items.Clear();
+
+            // ツリーを更新
+            LoadBookmarkTree();
+
+            // 選択状態を解除
+            bookMarkTreeView.SelectedNode = null;
+
+            /*
+            MessageBox.Show(
+                "すべてのブックマークを削除しました。\n\n" +
+                "変更を保存するには「OK」を押してください。",
+                "ブックマークの全削除",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            */
+
+
+            UpdateButtonState();
+
+        }
+
+        // ============================================================
+        // ボタンの有効・無効を更新
+        // ============================================================
+        private void UpdateButtonState()
+        {
+            TreeNode? node = bookMarkTreeView.SelectedNode;
+
+            // 登録項目があるか
+            bool hasItems = _bookmarkData.Items.Count > 0;
+
+            // 全削除：登録項目があれば有効
+            alldeleteBtn.Enabled = hasItems;
+
+            // 編集：グループまたはブックマークが選択されている場合
+            bool isEditable =
+                node?.Tag is BookmarkItem selectedItem &&
+                selectedItem.Type != BookmarkItemType.Separator;
+
+            editBtn.Enabled = isEditable;
+
+            // 削除：何か選択されていれば有効
+            deleteBtn.Enabled = node?.Tag is BookmarkItem;
+
+            // 上へ・下へ：初期状態は無効
+            upBtn.Enabled = false;
+            downBtn.Enabled = false;
+
+            if (node?.Tag is not BookmarkItem item)
+            {
+                return;
+            }
+
+            // グループ内のブックマークの場合
+            if (node.Parent?.Tag is BookmarkItem parentGroup &&
+                parentGroup.Type == BookmarkItemType.Group)
+            {
+                // グループの先頭・末尾ではグループ外への移動も可能
+                upBtn.Enabled = true;
+                downBtn.Enabled = true;
+                return;
+            }
+
+            // 最上位の項目の場合
+            int index = _bookmarkData.Items.IndexOf(item);
+
+            if (index < 0)
+            {
+                return;
+            }
+
+            upBtn.Enabled = index > 0;
+            downBtn.Enabled = index < _bookmarkData.Items.Count - 1;
+        }
+
+        // ============================================================
+        // TreeViewの選択変更
+        // ============================================================
+        private void bookMarkTreeView_AfterSelect(object sender, TreeViewEventArgs e)
+        {
+            UpdateButtonState();
+        }
     }
 }
