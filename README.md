@@ -29,6 +29,7 @@
 ## 🎯 主な機能
 - 📖 画像ファイルのサムネイル表示(表示形式:jpg、jpeg、png、bmp、gif、tif、tiff、ico、wmf、emf)
 - 🎴 サムネイルを選択し、数字キーに割り当てられた各種コマンド(クリップボードへのコピー)の実行
+- 🔖 フォルダーをブックマーク登録し、素早くアクセス
 - 🖼 画像ファイルの単体表示(画像ビュー)
 - 🎞️ 画像ビューは、名前を付けて保存、コピー、貼り付け、拡大縮小、前画像、次画像、90°回転、上下左右反転、画像補正 が可能
 - 🖨️ 画像印刷及びフォルダ内の画像を一覧印刷
@@ -96,7 +97,7 @@
 
    C:\Users\ユーザー名\AppData\Local\MyView\
 
-   ファイル名は LastFolder.txt、 PrintSettings.txt、 PrintSettings2.txt、RecentFolder.txt、ThumbnailSize.txt です。
+   ファイル名は LastFolder.txt、 PrintSettings.txt、 PrintSettings2.txt、RecentFolder.txt、ThumbnailSize.txt、Bookmark.json です。
 
 - AppDataフォルダは、標準の設定では隠し属性を付与して非表示となっています。
 
