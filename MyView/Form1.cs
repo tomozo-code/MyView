@@ -3709,8 +3709,7 @@ namespace MyView
         {
             foreach (BookmarkItem item in _bookmarkData.Items)
             {
-                if (item.Type == BookmarkItemType.Group &&
-                    item.Children.Contains(bookmark))
+                if (item.Type == BookmarkItemType.Group && item.Children.Contains(bookmark))
                 {
                     return item;
                 }
@@ -3843,10 +3842,12 @@ namespace MyView
         {
             if (sender == conMenu1)
             {
+                // サムネイル用右クリ
                 RefreshContextBookmarkMenu(conMenu1BookmarkMenu);
             }
             else if (sender == conMenu2)
             {
+                // フォルダーツリー用右クリ
                 RefreshContextBookmarkMenu(conMenu2BookmarkMenu);
             }
         }
@@ -3859,10 +3860,12 @@ namespace MyView
         {
             if (sender == conMenu1BookmarkMenu)
             {
+                // サムネイル用右クリ
                 RefreshContextBookmarkMenu(conMenu1BookmarkMenu);
             }
             else if (sender == conMenu2BookmarkMenu)
             {
+                // フォルダーツリー用右クリ
                 RefreshContextBookmarkMenu(conMenu2BookmarkMenu);
             }
         }
