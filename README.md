@@ -38,7 +38,7 @@
 
 ## 🖼 スクリーンショット
 ### 📖 サムネイル表示
-<img width="986" height="693" alt="image001" src="https://github.com/user-attachments/assets/43eda8d4-ca32-4b7f-9952-d557448d24f1" />
+<img width="986" height="693" alt="image001" src="https://github.com/user-attachments/assets/025f3f7f-0cb8-484e-b56e-273f8c064c27" />
 
 ---
 
