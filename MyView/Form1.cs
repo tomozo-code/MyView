@@ -145,8 +145,7 @@ namespace MyView
         // スクロール位置を先頭に戻す
         private void ResetThumbnailScroll()
         {
-            if (imageThumbnailViewer1.IsDisposed ||
-                !imageThumbnailViewer1.IsHandleCreated)
+            if (imageThumbnailViewer1.IsDisposed || !imageThumbnailViewer1.IsHandleCreated)
             {
                 return;
             }
@@ -243,7 +242,6 @@ namespace MyView
 
             // TreeViewを自前描画にする
             treeViewFolders.DrawMode = TreeViewDrawMode.OwnerDrawText;
-            //treeViewFolders.DrawMode = TreeViewDrawMode.OwnerDrawAll;
 
 
             // TreeViewのちらつき防止(普通は触れないので呪文を唱える感じ)
@@ -346,8 +344,7 @@ namespace MyView
 
                 string? folderPath = Path.GetDirectoryName(imagePath);
 
-                if (string.IsNullOrEmpty(folderPath) ||
-                    !Directory.Exists(folderPath))
+                if (string.IsNullOrEmpty(folderPath) || !Directory.Exists(folderPath))
                 {
                     await RestoreLastFolderAsync();
                     return;
@@ -391,8 +388,7 @@ namespace MyView
                         imagePath,
                         StringComparison.OrdinalIgnoreCase));
 
-                if (index < 0 ||
-                    index >= imageThumbnailViewer1.ImageCount)
+                if (index < 0 || index >= imageThumbnailViewer1.ImageCount)
                 {
                     StatusLabel1.Text =
                         "指定された画像が一覧に見つかりませんでした。";
@@ -541,8 +537,7 @@ namespace MyView
 
                 string json = File.ReadAllText(BookmarkFilePath);
 
-                BookmarkData? data =
-                    JsonSerializer.Deserialize<BookmarkData>(json);
+                BookmarkData? data = JsonSerializer.Deserialize<BookmarkData>(json);
 
                 _bookmarkData = data ?? new BookmarkData();
 
@@ -568,6 +563,7 @@ namespace MyView
         // ============================================================
         private void SaveBookmarkData()
         {
+            // ブックマーク保存（指定されたデータ）
             SaveBookmarkData(_bookmarkData);
         }
 
@@ -578,8 +574,7 @@ namespace MyView
         {
             try
             {
-                Directory.CreateDirectory(
-                    Path.GetDirectoryName(BookmarkFilePath)!);
+                Directory.CreateDirectory(Path.GetDirectoryName(BookmarkFilePath)!);
 
                 JsonSerializerOptions options = new JsonSerializerOptions
                 {
@@ -778,8 +773,7 @@ namespace MyView
         // ============================================================
         private void AddSpecialFolderNode(string displayName, Environment.SpecialFolder specialFolder)
         {
-            string path =
-                Environment.GetFolderPath(specialFolder);
+            string path = Environment.GetFolderPath(specialFolder);
 
             if (string.IsNullOrEmpty(path))
                 return;
@@ -937,8 +931,7 @@ namespace MyView
             }
             catch (Exception ex)
             {
-                Debug.WriteLine(
-                    "最近開いたフォルダーの読み込みエラー: " + ex.Message);
+                Debug.WriteLine("最近開いたフォルダーの読み込みエラー: " + ex.Message);
             }
 
             // 不要な履歴を整理して保存
@@ -965,8 +958,7 @@ namespace MyView
             }
             catch (Exception ex)
             {
-                Debug.WriteLine(
-                    "最近開いたフォルダーの保存エラー: " + ex.Message);
+                Debug.WriteLine("最近開いたフォルダーの保存エラー: " + ex.Message);
             }
         }
 
