@@ -3535,8 +3535,7 @@ namespace MyView
                 ? "📁 " + item.Name
                 : "🔖 " + item.Name;
 
-            ToolStripLabel titleLabel =
-                new ToolStripLabel(titleText);
+            ToolStripLabel titleLabel = new ToolStripLabel(titleText);
 
             titleLabel.Font = new Font(
                 contextMenu.Font,
