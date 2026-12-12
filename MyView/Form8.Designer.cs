@@ -101,10 +101,10 @@
             // 
             // downBtn
             // 
-            downBtn.Location = new Point(13, 358);
+            downBtn.Location = new Point(13, 286);
             downBtn.Name = "downBtn";
             downBtn.Size = new Size(120, 30);
-            downBtn.TabIndex = 8;
+            downBtn.TabIndex = 7;
             downBtn.Tag = "選択しているブックマーク、グループ、セパレーターを下へ移動します。";
             downBtn.Text = "下へ";
             downBtn.UseVisualStyleBackColor = true;
@@ -114,10 +114,10 @@
             // 
             // upBtn
             // 
-            upBtn.Location = new Point(13, 322);
+            upBtn.Location = new Point(13, 250);
             upBtn.Name = "upBtn";
             upBtn.Size = new Size(120, 30);
-            upBtn.TabIndex = 7;
+            upBtn.TabIndex = 6;
             upBtn.Tag = "選択しているブックマーク、グループ、セパレーターを上へ移動します。";
             upBtn.Text = "上へ";
             upBtn.UseVisualStyleBackColor = true;
@@ -127,10 +127,10 @@
             // 
             // separatorBtn
             // 
-            separatorBtn.Location = new Point(13, 286);
+            separatorBtn.Location = new Point(13, 214);
             separatorBtn.Name = "separatorBtn";
             separatorBtn.Size = new Size(120, 30);
-            separatorBtn.TabIndex = 6;
+            separatorBtn.TabIndex = 5;
             separatorBtn.Tag = "セパレーターを追加します。";
             separatorBtn.Text = "セパレーター";
             separatorBtn.UseVisualStyleBackColor = true;
@@ -140,10 +140,10 @@
             // 
             // alldeleteBtn
             // 
-            alldeleteBtn.Location = new Point(13, 250);
+            alldeleteBtn.Location = new Point(13, 380);
             alldeleteBtn.Name = "alldeleteBtn";
             alldeleteBtn.Size = new Size(120, 30);
-            alldeleteBtn.TabIndex = 5;
+            alldeleteBtn.TabIndex = 9;
             alldeleteBtn.Tag = "ブックマーク、グループ、セパレーターを削除します。";
             alldeleteBtn.Text = "全削除";
             alldeleteBtn.UseVisualStyleBackColor = true;
@@ -153,10 +153,10 @@
             // 
             // deleteBtn
             // 
-            deleteBtn.Location = new Point(13, 214);
+            deleteBtn.Location = new Point(13, 344);
             deleteBtn.Name = "deleteBtn";
             deleteBtn.Size = new Size(120, 30);
-            deleteBtn.TabIndex = 5;
+            deleteBtn.TabIndex = 8;
             deleteBtn.Tag = "ブックマーク、グループ、セパレーターを削除します。";
             deleteBtn.Text = "削除";
             deleteBtn.UseVisualStyleBackColor = true;
