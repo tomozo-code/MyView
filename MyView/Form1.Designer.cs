@@ -698,7 +698,6 @@
         private ToolStripMenuItem toolStripMenuItem3;
         private ToolStripMenuItem addBookMarkMenu;
         private ToolStripMenuItem bookMarkOrganizeMenu;
-        private ToolStripMenuItem conTxtMenu10;
         private ToolStripMenuItem conTxtMenu0;
         private ToolStripMenuItem addBookMarkFolder2;
     }

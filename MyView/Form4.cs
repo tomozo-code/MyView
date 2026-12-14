@@ -28,6 +28,9 @@ namespace MyView
         private readonly List<string> _imageFiles = new List<string>();
         private int _currentPageIndex = 0;
 
+        // プレビュー専用ページ番号（0から開始）
+        private int _previewPageIndex = 0;
+
         private bool _isActualPrinting = false;
         // 印刷範囲
         private int _printFromPage = 1;
@@ -77,13 +80,12 @@ namespace MyView
             splitContainer1.Dock = DockStyle.Fill;
             splitContainer1.SplitterDistance = 100;
             splitContainer1.Panel1MinSize = 200;
+            splitContainer1.Panel1.BackColor = Color.Gray;
 
             previewControl.Dock = DockStyle.Fill;
-            panel2.Dock = DockStyle.Fill;
 
             // 背景色
             previewControl.BackColor = Color.Gray;
-            panel2.BackColor = Color.Gray;
 
 
             setDpi.Items.AddRange(new string[] { "100", "200", "300", "400", "500", "600" });
@@ -112,7 +114,7 @@ namespace MyView
             }
 
             // PrintPreviewControl に Document を割り当て
-            previewControl.Document = _printDocument;
+            //previewControl.Document = _printDocument;
 
             // 印刷設定の初期値
             // A4(210mm×297mm)・幅・高さ
@@ -156,9 +158,12 @@ namespace MyView
             // 印刷ページ描画イベントを登録
             _printDocument.PrintPage += PrintDocument_PrintPage;
 
-            // マウスホイールイベント
-            previewControl.MouseWheel += PreviewControl_MouseWheel;
+            // ページ切り替えイベント
+            previewControl.PreviousPageRequested += (_, _) => GoToPreviousPage();
+            previewControl.NextPageRequested += (_, _) => GoToNextPage();
+
             previewControl.Focus();
+
         }
 
         // ============================================================
@@ -329,54 +334,22 @@ namespace MyView
         }
 
         // ============================================================
-        // マウスホイール操作
-        //
-        // Ctrl + ホイール
-        //     → マウスカーソル位置を基準に拡大・縮小
-        //
-        // 通常のホイール
-        //     → 上：前のページ
-        //     → 下：次のページ
-        // ============================================================
-        private void PreviewControl_MouseWheel(object? sender, MouseEventArgs e)
-        {
-            // Ctrl + ホイール：マウス位置を基準にズーム
-            if (ModifierKeys == Keys.Control)
-            {
-                if (e.Delta > 0)
-                    ChangeZoom(0.1);
-                else
-                    ChangeZoom(-0.1);
-
-                return;
-            }
-
-            // 通常のホイール：ページ移動
-            if (e.Delta > 0)
-            {
-                // 上 → 前のページ
-                GoToPreviousPage();
-            }
-            else if (e.Delta < 0)
-            {
-                // 下 → 次のページ
-                GoToNextPage();
-            }
-        }
-
-        // ============================================================
         // プレビューの拡大・縮小
         // ============================================================
         private void ChangeZoom(double amount)
         {
-            previewControl.Zoom += amount;
+            // 現在の倍率に増減値を加算
+            float newZoom = previewControl.Zoom + (float)amount;
 
             // ズーム範囲を制限
-            if (previewControl.Zoom < 0.2)
-                previewControl.Zoom = 0.2;
+            if (newZoom < 0.2f)
+                newZoom = 0.2f;
 
-            if (previewControl.Zoom > 3.0)
-                previewControl.Zoom = 3.0;
+            if (newZoom > 3.0f)
+                newZoom = 3.0f;
+
+            // 拡大率を反映
+            previewControl.Zoom = newZoom;
         }
 
         // ============================================================
@@ -703,10 +676,272 @@ namespace MyView
         // ============================================================
         private void RefreshPreview()
         {
-            _currentPageIndex = 0;
-            previewControl.StartPage = 0;
-            previewControl.InvalidatePreview();
+            _previewPageIndex = 0;
+            UpdatePreviewPage();
+
+        }
+
+        // ============================================================
+        // プレビュー画像の生成・表示
+        // ============================================================
+        private void UpdatePreviewPage()
+        {
+            int rows = (int)tate.Value;
+            int cols = (int)yoko.Value;
+
+            int itemsPerPage = rows * cols;
+
+            if (itemsPerPage <= 0 || _imageFiles.Count == 0)
+            {
+                previewControl.ClearPageImage();
+                UpdatePageLabel();
+                return;
+            }
+
+            int totalPages = (int)Math.Ceiling((double)_imageFiles.Count / itemsPerPage);
+
+            // ページ番号の範囲チェック
+            if (_previewPageIndex < 0)
+                _previewPageIndex = 0;
+
+            if (_previewPageIndex >= totalPages)
+                _previewPageIndex = totalPages - 1;
+
+            Bitmap? previewImage = null;
+
+            try
+            {
+                previewImage = CreatePreviewPageImage(_previewPageIndex);
+
+                // Bitmapの所有権をpreviewControlへ渡す
+                previewControl.SetPageImage(previewImage);
+
+                previewImage = null;
+            }
+            catch (Exception ex)
+            {
+                previewImage?.Dispose();
+
+                previewControl.ClearPageImage();
+
+                MessageBox.Show(
+                    $"プレビュー画像の生成に失敗しました。\n{ex.Message}",
+                    "プレビュー",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+
             UpdatePageLabel();
+        }
+
+        // ============================================================
+        // プレビュー用1ページ画像の生成
+        // ============================================================
+        private Bitmap CreatePreviewPageImage(int pageIndex)
+        {
+            const float previewDpi = 120f;
+
+            int rows = (int)tate.Value;
+            int cols = (int)yoko.Value;
+
+            int itemsPerPage = rows * cols;
+
+            int startIndex = pageIndex * itemsPerPage;
+
+            int imageCount = Math.Min(itemsPerPage, _imageFiles.Count - startIndex);
+
+            if (imageCount <= 0)
+                throw new InvalidOperationException("表示する画像がありません。");
+
+            string[] pageFilePaths =
+                _imageFiles.Skip(startIndex)
+                           .Take(imageCount)
+                           .ToArray();
+
+            // 用紙サイズ（1/100インチ）
+            PageSettings pageSettings = _printDocument.DefaultPageSettings;
+
+            int paperWidth = pageSettings.PaperSize.Width;
+            int paperHeight = pageSettings.PaperSize.Height;
+
+            // 横向きの場合は幅と高さを入れ替える
+            if (pageSettings.Landscape)
+            {
+                (paperWidth, paperHeight) = (paperHeight, paperWidth);
+            }
+
+            // プレビューBitmapのピクセルサイズ
+            int bitmapWidth = Math.Max(1, (int)Math.Round(paperWidth / 100f * previewDpi));
+
+            int bitmapHeight = Math.Max(1, (int)Math.Round(paperHeight / 100f * previewDpi));
+
+            Bitmap bitmap = new Bitmap(bitmapWidth, bitmapHeight);
+
+            bitmap.SetResolution(previewDpi, previewDpi);
+
+            try
+            {
+                using Graphics g = Graphics.FromImage(bitmap);
+
+                g.Clear(Color.White);
+
+                g.SmoothingMode = SmoothingMode.HighQuality;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+                // 1/100インチ単位で描画できるようにする
+                g.ScaleTransform(previewDpi / 100f, previewDpi / 100f);
+
+                Margins margins = pageSettings.Margins;
+
+                Rectangle marginBounds =
+                    new Rectangle(
+                        margins.Left,
+                        margins.Top,
+                        paperWidth - margins.Left - margins.Right,
+                        paperHeight - margins.Top - margins.Bottom);
+
+                float cellWidth = (float)marginBounds.Width / cols;
+                float cellHeight = (float)marginBounds.Height / rows;
+
+                // 印刷プレビューは120dpi固定
+                float fileNameHeight = setFileName.SelectedIndex == 2 ? 0 : 20;
+
+                float imageAreaWidth = cellWidth - 4;
+
+                float imageAreaHeight = cellHeight - fileNameHeight - 6;
+
+                int targetWidth =
+                    Math.Max(
+                        1,
+                        (int)Math.Ceiling(
+                            imageAreaWidth / 100f * previewDpi));
+
+                int targetHeight =
+                    Math.Max(
+                        1,
+                        (int)Math.Ceiling(
+                            imageAreaHeight / 100f * previewDpi));
+
+                Image?[] pageImages =
+                    CreatePageImagesAsync(
+                        pageFilePaths,
+                        targetWidth,
+                        targetHeight)
+                    .GetAwaiter()
+                    .GetResult();
+
+                try
+                {
+                    using Font fileNameFont = new Font(setFont.Text, (float)setFontSize.Value);
+
+                    using StringFormat stringFormat = new StringFormat
+                    {
+                        Alignment = StringAlignment.Center,
+                        LineAlignment = StringAlignment.Near
+                    };
+
+                    for (int localIndex = 0;
+                         localIndex < itemsPerPage;
+                         localIndex++)
+                    {
+                        int row = localIndex / cols;
+                        int col = localIndex % cols;
+
+                        float x = marginBounds.Left + col * cellWidth;
+                        float y = marginBounds.Top + row * cellHeight;
+
+                        RectangleF cellRect =
+                            new RectangleF(
+                                x,
+                                y,
+                                cellWidth,
+                                cellHeight);
+
+                        // セルの枠線
+                        g.DrawRectangle(
+                            Pens.LightGray,
+                            cellRect.X,
+                            cellRect.Y,
+                            cellRect.Width,
+                            cellRect.Height);
+
+                        int imageIndex = startIndex + localIndex;
+
+                        if (imageIndex >= _imageFiles.Count)
+                            continue;
+
+                        RectangleF imageRect =
+                            new RectangleF(
+                                cellRect.X + 2,
+                                cellRect.Y + 2,
+                                cellRect.Width - 4,
+                                cellRect.Height - fileNameHeight - 6);
+
+                        // 画像描画
+                        if (localIndex < pageImages.Length)
+                        {
+                            Image? img = pageImages[localIndex];
+
+                            if (img != null)
+                            {
+                                DrawImageKeepAspectRatio(g, img, imageRect);
+                            }
+                        }
+
+                        // ファイル名
+                        string fileName = "";
+
+                        switch (setFileName.SelectedIndex)
+                        {
+                            case 0:
+                                fileName = Path.GetFileName(
+                                    _imageFiles[imageIndex]);
+                                break;
+
+                            case 1:
+                                fileName = Path.GetFileNameWithoutExtension(
+                                    _imageFiles[imageIndex]);
+                                break;
+
+                            case 2:
+                                fileName = "";
+                                break;
+                        }
+
+                        if (setFileName.SelectedIndex != 2)
+                        {
+                            RectangleF fileNameRect =
+                                new RectangleF(
+                                    cellRect.X + 5,
+                                    cellRect.Bottom - fileNameHeight - 5,
+                                    cellRect.Width - 10,
+                                    fileNameHeight);
+
+                            g.DrawString(
+                                fileName,
+                                fileNameFont,
+                                Brushes.Black,
+                                fileNameRect,
+                                stringFormat);
+                        }
+                    }
+                }
+                finally
+                {
+                    foreach (Image? image in pageImages)
+                    {
+                        image?.Dispose();
+                    }
+                }
+
+                return bitmap;
+            }
+            catch
+            {
+                bitmap.Dispose();
+                throw;
+            }
         }
 
         // ============================================================
@@ -716,15 +951,6 @@ namespace MyView
         {
             // 用紙の向き 縦:1、横:0
             setDirection.SelectedIndex = _printDocument.DefaultPageSettings.Landscape ? 1 : 0;
-
-            /*
-            //string landscapelabel = "縦";
-            if (_printDocument.DefaultPageSettings.Landscape)
-            {
-                //landscapelabel = "横";
-                setDirection.SelectedIndex = 1;
-            }
-            */
 
             // setPrinterName の選択状態を復元
             int printerIndex = setPrinterName.Items.IndexOf(_printDocument.PrinterSettings.PrinterName);
@@ -746,6 +972,7 @@ namespace MyView
         {
             int rows = (int)tate.Value;
             int cols = (int)yoko.Value;
+
             int itemsPerPage = rows * cols;
 
             if (itemsPerPage <= 0 || _imageFiles.Count == 0)
@@ -755,8 +982,9 @@ namespace MyView
             }
 
             int totalPages = (int)Math.Ceiling((double)_imageFiles.Count / itemsPerPage);
-            int currentPage = previewControl.StartPage + 1;
-            Pagelabel.Text = $"ページ：{currentPage} / {totalPages}";
+
+            Pagelabel.Text = $"ページ：{_previewPageIndex + 1} / {totalPages}";
+
         }
 
         // ============================================================
@@ -861,19 +1089,24 @@ namespace MyView
 
 
             // 画像をバックグラウンドで並列生成
-            float printDpi = float.Parse(setDpi.Text);
+
+            // 印刷プレビューは120dpi固定
+            // 実際の印刷時だけ、選択された印刷解像度を使用
+            float imageDpi = _isActualPrinting
+                ? float.Parse(setDpi.Text)
+                : 120f;
 
             int targetWidth =
                 Math.Max(
                     1,
                     (int)Math.Ceiling(
-                        (cellWidth - 10) / 100f * printDpi));
+                        (cellWidth - 10) / 100f * imageDpi));
 
             int targetHeight =
                 Math.Max(
                     1,
                     (int)Math.Ceiling(
-                        (cellHeight - 30) / 100f * printDpi));
+                        (cellHeight - 30) / 100f * imageDpi));
 
             // 画像生成
             Image?[] pageImages =
@@ -886,6 +1119,7 @@ namespace MyView
 
             try
             {
+
                 // ページ描画
                 for (
                     int localIndex = 0;
@@ -987,6 +1221,7 @@ namespace MyView
                     }
 
                 }
+
             }
             finally
             {
@@ -996,6 +1231,7 @@ namespace MyView
                 {
                     image?.Dispose();
                 }
+
             }
 
             // 次のページ
@@ -1071,6 +1307,7 @@ namespace MyView
                 g.InterpolationMode = InterpolationMode.HighQualityBilinear;
 
                 g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
 
                 g.DrawImage(
                     resizedImage,
@@ -1245,8 +1482,17 @@ namespace MyView
                     //_currentPageIndex = 0;
                     //_printDocument.Print();
 
+
+
                     _isActualPrinting = true;
                     _currentPageIndex = _printFromPage - 1;
+
+                    // 印刷中であることを表示
+                    toolStripStatusLabel1.Text = "印刷中・・・";
+
+                    // ステータスバーの表示を即時更新
+                    toolStripStatusLabel1.Owner?.Refresh();
+                    Application.DoEvents();
 
                     try
                     {
@@ -1256,6 +1502,9 @@ namespace MyView
                     {
                         _isActualPrinting = false;
                         _currentPageIndex = 0;
+
+                        // ステータス表示を元に戻す
+                        toolStripStatusLabel1.Text = "一覧印刷を行います。";
                     }
 
                 }
@@ -1348,19 +1597,13 @@ namespace MyView
         // ============================================================
         private void GoToPreviousPage()
         {
-            /*
-            if (previewControl.StartPage > 0)
-            {
-                previewControl.StartPage--;
-                previewControl.InvalidatePreview();
-                UpdatePageLabel();
-            }
-            */
-
-            if (previewControl.StartPage <= 0)
+            if (_previewPageIndex <= 0)
                 return;
-            previewControl.StartPage--;
-            UpdatePageLabel();
+
+            _previewPageIndex--;
+
+            UpdatePreviewPage();
+
         }
 
         // ============================================================
@@ -1376,24 +1619,6 @@ namespace MyView
         // ============================================================
         private void GoToNextPage()
         {
-            /*
-            int rows = (int)tate.Value;
-            int cols = (int)yoko.Value;
-            int itemsPerPage = rows * cols;
-
-            if (itemsPerPage <= 0)
-                return;
-
-            int totalPages = (int)Math.Ceiling((double)_imageFiles.Count / itemsPerPage);
-
-            if (previewControl.StartPage < totalPages - 1)
-            {
-                previewControl.StartPage++;
-                previewControl.InvalidatePreview();
-                UpdatePageLabel();
-            }
-            */
-
             int rows = (int)tate.Value;
             int cols = (int)yoko.Value;
 
@@ -1402,14 +1627,15 @@ namespace MyView
             if (itemsPerPage <= 0)
                 return;
 
-            int totalPages = (int)Math.Ceiling((double)_imageFiles.Count / itemsPerPage);
+            int totalPages =
+                (int)Math.Ceiling((double)_imageFiles.Count / itemsPerPage);
 
-            if (previewControl.StartPage >= totalPages - 1)
+            if (_previewPageIndex >= totalPages - 1)
                 return;
 
-            previewControl.StartPage++;
+            _previewPageIndex++;
 
-            UpdatePageLabel();
+            UpdatePreviewPage();
 
         }
 
@@ -1556,20 +1782,6 @@ namespace MyView
 
                 vScrollBar.Value = newValue;
             }
-
-        }
-
-        // ============================================================
-        // 右ボタンを離した
-        // ============================================================
-        private void previewControl_MouseUp(object sender, MouseEventArgs e)
-        {
-            if (e.Button != MouseButtons.Right)
-                return;
-
-            _isPreviewDragging = false;
-
-            previewControl.Cursor = Cursors.Default;
 
         }
 
@@ -1856,8 +2068,12 @@ namespace MyView
 
             e.SuppressKeyPress = true;
 
-            ApplyMargins();
-        }
+            if (!ApplyMargins())
+                return;
+
+            RefreshPreview();
+
+         }
 
         // ============================================================
         // 余白入力欄からフォーカスが離れたとき
@@ -1868,7 +2084,11 @@ namespace MyView
             {
                 // エラーならフォーカス移動をキャンセル
                 e.Cancel = true;
+                return;
             }
+
+            RefreshPreview();
+
         }
 
         // ============================================================
@@ -2097,11 +2317,9 @@ namespace MyView
             if (_isLoadingSettings || _isRestoringPrinter || _isSyncingPrinterSettings)
                 return;
 
-            if (setPaper.SelectedItem != null)
-            {
-                ApplyMargins();
-            }
-        }
+            UpdatePreviewFromSettings();
+
+         }
 
         // ============================================================
         // 拡大を押したとき
@@ -2146,6 +2364,55 @@ namespace MyView
 
             btnIconLabel.Checked = showText;
         }
+
+        // ============================================================
+        // プレビューに関係する設定変更
+        // ============================================================
+        private void PreviewSetting_Changed(object? sender, EventArgs e)
+        {
+            if (_isLoadingSettings || _isRestoringPrinter || _isSyncingPrinterSettings)
+                return;
+
+            UpdatePreviewFromSettings();
+        }
+
+
+        // ============================================================
+        // 設定を反映してプレビューを更新
+        // ============================================================
+        private void UpdatePreviewFromSettings()
+        {
+            if (setPaper.SelectedItem == null)
+                return;
+
+            string paperName = setPaper.SelectedItem.ToString()!;
+
+            PaperSize? paperSize =
+                _printDocument.PrinterSettings.PaperSizes
+                    .Cast<PaperSize>()
+                    .FirstOrDefault(p =>
+                        string.Equals(
+                            p.PaperName,
+                            paperName,
+                            StringComparison.OrdinalIgnoreCase));
+
+            if (paperSize == null)
+                return;
+
+            // 用紙サイズと向きを反映
+            _printDocument.DefaultPageSettings.PaperSize = paperSize;
+
+            _printDocument.DefaultPageSettings.Landscape =
+                setDirection.SelectedIndex != 0;
+
+            // 余白を反映
+            if (!ApplyMargins())
+                return;
+
+            // プレビュー更新
+            RefreshPreview();
+        }
+
 
     }
 }

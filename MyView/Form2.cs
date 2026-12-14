@@ -216,7 +216,10 @@ namespace MyView
                 case "画像印刷":
                     UseTxtBox.Text = "画像ビューに表示されている画像を印刷(印刷プレビュー)します。" + Environment.NewLine +
                         "・画像ビューで画像を表示させ「印刷(P)...」をクリックします。" + Environment.NewLine +
-                        "・画像印刷ウィンドウが表示され、印刷設定を行い印刷します。";
+                        "・画像印刷ウィンドウが表示され、印刷設定を行い印刷します。" + Environment.NewLine +
+                        "・拡大：Ctrl＋ホイール上スクロール" + Environment.NewLine +
+                        "・縮小：Ctrl＋ホイール下スクロール" + Environment.NewLine +
+                        "・印刷プレビュー内移動：右ドラッグ";
                     break;
 
                 case "サードパーティライセンス":

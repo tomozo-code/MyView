@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Printing;
 using System.IO;
 using System.Linq;
@@ -87,18 +88,27 @@ namespace MyView
             splitContainer1.SplitterDistance = 400;
             splitContainer1.Panel1MinSize = 200;
 
-            panel2.Dock = DockStyle.Fill;
+            //panel2.Dock = DockStyle.Fill;
             previewControl.Dock = DockStyle.Fill;
 
             // 背景色
             previewControl.BackColor = Color.Gray;
-            panel2.BackColor = Color.Gray;
+            //panel2.BackColor = Color.Gray;
+            splitContainer1.Panel1.BackColor = Color.Gray;
+
+            // 初期化中は設定変更イベントを無視する
+            _isLoadingSettings = true;
+
+            setDpi.Items.AddRange(new string[] { "100", "200", "300", "400", "500", "600" });
+            setDpi.SelectedIndex = 2;
 
             setDirection.Items.AddRange(new string[] { "縦", "横" });
             setDirection.SelectedIndex = 1;
 
+            _isLoadingSettings = false;
+
             // PrintPreviewControl に Document を割り当て
-            previewControl.Document = _printDocument;
+            //previewControl.Document = _printDocument;
 
             // 印刷ページの描画イベント
             _printDocument.PrintPage += PrintDocument_PrintPage;
@@ -315,6 +325,13 @@ namespace MyView
                         case "printerName":
                             printerName = value;
                             break;
+                        // 解像度
+                        case "dpi":
+                            if (setDpi.Items.Contains(value))
+                            {
+                                setDpi.SelectedItem = value;
+                            }
+                            break;
                         // 用紙名
                         case "paperName":
                             paperName = value;
@@ -483,6 +500,8 @@ namespace MyView
                 {
                     // プリンタ名
                     $"printerName={_printDocument.PrinterSettings.PrinterName}",
+                    // 解像度
+                    $"dpi={setDpi.Text}",
                     // 用紙
                     $"paperName={paperSize?.PaperName}",
                     $"paperWidth={paperSize?.Width}",
@@ -546,6 +565,15 @@ namespace MyView
             int x = bounds.Left + (bounds.Width - width) / 2;
             int y = bounds.Top + (bounds.Height - height) / 2;
 
+            
+            // 描画品質の設定
+            g.CompositingMode = CompositingMode.SourceCopy;
+            g.CompositingQuality = CompositingQuality.HighSpeed;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            
+
+            // 画像を描画
             g.DrawImage(_printImage, new Rectangle(x, y, width, height));
 
             e.HasMorePages = false;
@@ -655,7 +683,7 @@ namespace MyView
             // 選択したプリンターに対応する用紙一覧を読み込む
             LoadPaperSizes();
 
-            btnHaichi.PerformClick();
+            ApplySettingsAndUpdatePreview();
 
         }
 
@@ -857,28 +885,6 @@ namespace MyView
         }
 
         // ============================================================
-        // プレビューボタンを押したとき
-        // ============================================================
-        private void btnHaichi_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (!ApplyPrintSettings())
-                    return;
-
-                UpdatePreview();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"印刷設定を反映できませんでした。\n\n{ex.Message}",
-                    "画像印刷",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-            }
-        }
-
-        // ============================================================
         // 画面の設定をPrintDocumentに反映
         // ============================================================
         private bool ApplyPrintSettings()
@@ -951,26 +957,224 @@ namespace MyView
             // 余白を検証して反映
             if (!ApplyMargins())
             {
-                // 入力エラーがあるため、設定の適用を中止する
                 return false;
+            }
+
+            // --------------------------------------------------------
+            // 解像度の確認
+            // --------------------------------------------------------
+            if (!int.TryParse(setDpi.SelectedItem?.ToString(), out int targetDpi))
+            {
+                MessageBox.Show(
+                    "印刷解像度を選択してください。",
+                    "印刷設定",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return false;
+            }
+
+            // プリンターが対応している解像度から最も近いものを探す
+            PrinterResolution? selectedResolution = null;
+            int closestDifference = int.MaxValue;
+
+            foreach (PrinterResolution resolution
+                in _printDocument.PrinterSettings.PrinterResolutions)
+            {
+                // 数値として取得できる解像度だけを対象にする
+                if (resolution.X <= 0 || resolution.Y <= 0)
+                    continue;
+
+                int difference =
+                    Math.Abs(resolution.X - targetDpi) +
+                    Math.Abs(resolution.Y - targetDpi);
+
+                if (difference < closestDifference)
+                {
+                    closestDifference = difference;
+                    selectedResolution = resolution;
+                }
             }
 
             // 検証に成功した設定を反映
             _printDocument.DefaultPageSettings.PaperSize = selectedPaper;
             _printDocument.DefaultPageSettings.Landscape = landscape;
 
+            // 解像度を反映
+            if (selectedResolution != null)
+            {
+                _printDocument.DefaultPageSettings.PrinterResolution =
+                    selectedResolution;
+            }
+
             return true;
+
         }
 
+        // ============================================================
+        // 印刷設定を反映してプレビューを更新
+        // ============================================================
+        private bool ApplySettingsAndUpdatePreview()
+        {
+            try
+            {
+                // 印刷設定を反映
+                if (!ApplyPrintSettings())
+                    return false;
+
+                // プレビューを更新
+                UpdatePreview();
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"プレビューの更新に失敗しました。\n{ex.Message}",
+                    "プレビュー更新エラー",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+
+                return false;
+            }
+        }
 
         // ============================================================
         // プレビュー更新
         // ============================================================
         private void UpdatePreview()
         {
+
+            if (_printImage == null)
+            {
+                previewControl.ClearPageImage();
+                return;
+            }
+
+            Bitmap? previewImage = null;
+
+            try
+            {
+                previewImage = CreatePreviewImage();
+
+                // Bitmapの所有権をprintPreviewViewerへ移す
+                previewControl.SetPageImage(previewImage);
+
+                // 所有権を移したのでローカル変数をnullにする
+                previewImage = null;
+            }
+            catch (Exception ex)
+            {
+                previewImage?.Dispose();
+
+                MessageBox.Show(
+                    $"プレビューを作成できませんでした。\n\n{ex.Message}",
+                    "画像印刷",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+
+
+        }
+
+
+        /*
+        private void UpdatePreview()
+        {
             previewControl.InvalidatePreview();
             previewControl.Invalidate();
             previewControl.Update();
+        }
+        */
+
+        // ============================================================
+        // プレビュー用ページ画像を作成
+        // ============================================================
+        private Bitmap CreatePreviewImage()
+        {
+            if (_printImage == null)
+            {
+                throw new InvalidOperationException(
+                    "印刷する画像がありません。");
+            }
+
+            // 印刷プレビューは120dpi固定
+            const int previewDpi = 120;
+
+            PageSettings pageSettings = _printDocument.DefaultPageSettings;
+
+            PaperSize paperSize = pageSettings.PaperSize;
+
+            // 用紙サイズ（1/100インチ）
+            int paperWidth = paperSize.Width;
+            int paperHeight = paperSize.Height;
+
+            // 横向きの場合は幅と高さを入れ替える
+            if (pageSettings.Landscape)
+            {
+                (paperWidth, paperHeight) = (paperHeight, paperWidth);
+            }
+
+            // ピクセルサイズに変換
+            int bitmapWidth = (int)Math.Round(paperWidth * previewDpi / 100.0);
+
+            int bitmapHeight = (int)Math.Round(paperHeight * previewDpi / 100.0);
+
+            Bitmap bitmap = new Bitmap(bitmapWidth, bitmapHeight);
+
+            try
+            {
+                bitmap.SetResolution(previewDpi, previewDpi);
+
+                using (Graphics g = Graphics.FromImage(bitmap))
+                {
+                    g.Clear(Color.White);
+
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+
+                    g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+                    // 1/100インチ単位で描画できるようにする
+                    float scale = previewDpi / 100.0f;
+
+                    g.ScaleTransform(scale, scale);
+
+                    // 余白を除いた印刷可能領域
+                    Margins margins = pageSettings.Margins;
+
+                    Rectangle bounds = new Rectangle(
+                        margins.Left,
+                        margins.Top,
+                        paperWidth - margins.Left - margins.Right,
+                        paperHeight - margins.Top - margins.Bottom);
+
+                    // 画像全体が収まる倍率
+                    float scaleX =
+                        (float)bounds.Width / _printImage.Width;
+
+                    float scaleY =
+                        (float)bounds.Height / _printImage.Height;
+
+                    float imageScale = Math.Min(scaleX, scaleY);
+
+                    int width = (int)(_printImage.Width * imageScale);
+
+                    int height = (int)(_printImage.Height * imageScale);
+
+                    // 印刷可能領域の中央に配置
+                    int x = bounds.Left + (bounds.Width - width) / 2;
+
+                    int y = bounds.Top + (bounds.Height - height) / 2;
+
+                    g.DrawImage(_printImage, new Rectangle(x, y, width, height));
+                }
+
+                return bitmap;
+            }
+            catch
+            {
+                bitmap.Dispose();
+                throw;
+            }
         }
 
         // ============================================================
@@ -1006,7 +1210,12 @@ namespace MyView
 
             e.SuppressKeyPress = true;
 
-            ApplyMargins();
+            // 余白をチェックして反映
+            if (!ApplyMargins())
+                return;
+
+            // プレビューを更新
+            UpdatePreview();
         }
 
         // ============================================================
@@ -1014,11 +1223,16 @@ namespace MyView
         // ============================================================
         private void setMargin_Validating(object sender, CancelEventArgs e)
         {
+            // 余白をチェックして反映
             if (!ApplyMargins())
             {
                 // エラーならフォーカス移動をキャンセル
                 e.Cancel = true;
+                return;
             }
+
+            // プレビューを更新
+            UpdatePreview();
         }
 
         // ============================================================
@@ -1263,7 +1477,7 @@ namespace MyView
             if (_isLoadingSettings)
                 return;
 
-            btnHaichi.PerformClick();
+            ApplySettingsAndUpdatePreview();
         }
 
         // ============================================================
@@ -1274,7 +1488,7 @@ namespace MyView
             if (_isLoadingSettings)
                 return;
 
-            btnHaichi.PerformClick();
+            ApplySettingsAndUpdatePreview();
         }
 
         // ============================================================
@@ -1344,6 +1558,17 @@ namespace MyView
 
             iconLabelBtn.Checked = showText;
 
+        }
+
+        // ============================================================
+        // 解像度を変更したとき(印刷プレビュー時は120dpiに固定したため不要なコード)
+        // ============================================================
+        private void setDpi_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_isLoadingSettings)
+                return;
+
+            ApplySettingsAndUpdatePreview();
         }
     }
 }

@@ -10,9 +10,9 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Header;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.TrackBar;
 
-// ==============================
+// ============================================================
 // サムネイルを表示するためのユーザーコントロール
-// ==============================
+// ============================================================
 
 namespace MyView
 {
@@ -88,6 +88,7 @@ namespace MyView
 
             // スクロール位置を考慮して座標を補正
             int x = e.X - AutoScrollPosition.X - ItemPadding;
+            //int x = e.X - AutoScrollPosition.X - GetHorizontalPadding();  // 左右中央に配置
             int y = e.Y - AutoScrollPosition.Y - ItemPadding;
 
             if (x < 0 || y < 0)
@@ -340,6 +341,7 @@ namespace MyView
 
                 // 対象画像の表示位置（スクロール前の座標）
                 int itemLeft = ItemPadding + col * cellWidth;
+                //int itemLeft = GetHorizontalPadding() + col * cellWidth;  // 左右中央に配置
                 int itemTop = ItemPadding + row * cellHeight;
 
                 int itemRight = itemLeft + _thumbnailSize;
@@ -400,6 +402,25 @@ namespace MyView
                 (ClientSize.Width - ItemPadding) / cellWidth);
         }
 
+
+        // ============================================================
+        // サムネイル全体の左端位置を計算（左右中央配置）
+        // ============================================================
+        private int GetHorizontalPadding()
+        {
+            int columns = GetColumnCount();
+            int cellWidth = _thumbnailSize + ItemPadding;
+
+            // サムネイル全体の幅（最後の余分な間隔は含めない）
+            int totalWidth = columns * cellWidth - ItemPadding;
+
+            // 左右の余白を均等にする
+            return Math.Max(
+                ItemPadding,
+                (ClientSize.Width - totalWidth) / 2);
+        }
+
+
         // ============================================================
         // マウス座標からサムネイル番号を取得
         // ============================================================
@@ -413,6 +434,7 @@ namespace MyView
 
             // スクロール位置を考慮して座標を補正
             int x = point.X - AutoScrollPosition.X - ItemPadding;
+            //int x = point.X - AutoScrollPosition.X - GetHorizontalPadding();  // 左右中央に配置
             int y = point.Y - AutoScrollPosition.Y - ItemPadding;
 
             if (x < 0 || y < 0)
@@ -469,8 +491,12 @@ namespace MyView
 
             Graphics g = e.Graphics;
 
+            // 描画品質を最高レベル（クッキリ表示）に設定する
+            // アンチエイリアスを綺麗にかける
             g.SmoothingMode = SmoothingMode.HighQuality;
+            // 高品質な拡大縮小（ボヤけ防止）
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            // 1ピクセルのズレによる滲みを防ぐ
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
             int cellWidth = _thumbnailSize + ItemPadding;
@@ -482,6 +508,10 @@ namespace MyView
             // スクロール位置
             int startX = AutoScrollPosition.X;
             int startY = AutoScrollPosition.Y;
+
+            // スクロール位置と左右中央配置
+            //int startX = AutoScrollPosition.X + GetHorizontalPadding();
+            //int startY = AutoScrollPosition.Y;
 
             using Font font = new Font("Yu Gothic UI", 12f, FontStyle.Regular);
 
@@ -843,6 +873,7 @@ namespace MyView
 
             // スクロール位置を考慮して座標を補正
             int x = e.X - AutoScrollPosition.X - ItemPadding;
+            //int x = e.X - AutoScrollPosition.X - GetHorizontalPadding();  // 左右中央に配置
             int y = e.Y - AutoScrollPosition.Y - ItemPadding;
 
             if (x < 0 || y < 0)
@@ -895,6 +926,7 @@ namespace MyView
 
             // スクロール位置を考慮
             int x = e.X - AutoScrollPosition.X - ItemPadding;
+            //int x = e.X - AutoScrollPosition.X - GetHorizontalPadding();  // 左右中央に配置
             int y = e.Y - AutoScrollPosition.Y - ItemPadding;
 
             if (x < 0 || y < 0)

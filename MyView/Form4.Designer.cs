@@ -30,7 +30,6 @@
         {
             components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form4));
-            panel2 = new Panel();
             groupBox1 = new GroupBox();
             label1 = new Label();
             yoko = new NumericUpDown();
@@ -61,11 +60,10 @@
             setFont = new ComboBox();
             label6 = new Label();
             setFontSize = new NumericUpDown();
-            btnHaichi = new Button();
             statusStrip1 = new StatusStrip();
             toolStripStatusLabel1 = new ToolStripStatusLabel();
-            previewControl = new PrintPreviewControl();
             splitContainer1 = new SplitContainer();
+            previewControl = new printPreviewViewer();
             panel1 = new Panel();
             Pagelabel = new Label();
             toolTip1 = new ToolTip(components);
@@ -86,7 +84,6 @@
             toolStripSeparator5 = new ToolStripSeparator();
             btnOption = new ToolStripDropDownButton();
             btnIconLabel = new ToolStripMenuItem();
-            panel2.SuspendLayout();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)yoko).BeginInit();
             ((System.ComponentModel.ISupportInitialize)tate).BeginInit();
@@ -106,19 +103,6 @@
             toolStrip1.SuspendLayout();
             SuspendLayout();
             // 
-            // panel2
-            // 
-            panel2.AutoScroll = true;
-            panel2.Controls.Add(groupBox1);
-            panel2.Controls.Add(groupBox4);
-            panel2.Controls.Add(groupBox2);
-            panel2.Controls.Add(groupBox3);
-            panel2.Controls.Add(btnHaichi);
-            panel2.Location = new Point(41, 26);
-            panel2.Name = "panel2";
-            panel2.Size = new Size(313, 649);
-            panel2.TabIndex = 8;
-            // 
             // groupBox1
             // 
             groupBox1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -126,9 +110,9 @@
             groupBox1.Controls.Add(yoko);
             groupBox1.Controls.Add(label2);
             groupBox1.Controls.Add(tate);
-            groupBox1.Location = new Point(10, 60);
+            groupBox1.Location = new Point(15, 15);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(290, 65);
+            groupBox1.Size = new Size(315, 65);
             groupBox1.TabIndex = 0;
             groupBox1.TabStop = false;
             groupBox1.Text = "画像配置";
@@ -153,6 +137,7 @@
             yoko.TabIndex = 1;
             yoko.Tag = "横方向の配置数を指定します。(1～10)";
             yoko.Value = new decimal(new int[] { 2, 0, 0, 0 });
+            yoko.ValueChanged += GridSize_ValueChanged;
             yoko.Enter += NumericUpDown_Enter;
             yoko.MouseClick += NumericUpDown_MouseClick;
             // 
@@ -176,6 +161,7 @@
             tate.TabIndex = 0;
             tate.Tag = "縦方向の配置数を指定します。(1～10)";
             tate.Value = new decimal(new int[] { 4, 0, 0, 0 });
+            tate.ValueChanged += GridSize_ValueChanged;
             tate.Enter += NumericUpDown_Enter;
             tate.MouseClick += NumericUpDown_MouseClick;
             // 
@@ -190,9 +176,9 @@
             groupBox4.Controls.Add(label12);
             groupBox4.Controls.Add(label11);
             groupBox4.Controls.Add(label10);
-            groupBox4.Location = new Point(10, 305);
+            groupBox4.Location = new Point(15, 260);
             groupBox4.Name = "groupBox4";
-            groupBox4.Size = new Size(290, 95);
+            groupBox4.Size = new Size(315, 95);
             groupBox4.TabIndex = 2;
             groupBox4.TabStop = false;
             groupBox4.Text = "余白(mm)";
@@ -312,9 +298,9 @@
             groupBox2.Controls.Add(setDpi);
             groupBox2.Controls.Add(setPaper);
             groupBox2.Controls.Add(label7);
-            groupBox2.Location = new Point(10, 131);
+            groupBox2.Location = new Point(15, 86);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(290, 165);
+            groupBox2.Size = new Size(315, 165);
             groupBox2.TabIndex = 1;
             groupBox2.TabStop = false;
             groupBox2.Text = "用紙";
@@ -326,7 +312,7 @@
             setPrinterName.FormattingEnabled = true;
             setPrinterName.Location = new Point(125, 22);
             setPrinterName.Name = "setPrinterName";
-            setPrinterName.Size = new Size(154, 29);
+            setPrinterName.Size = new Size(179, 29);
             setPrinterName.TabIndex = 2;
             setPrinterName.Tag = "プリンタを変更します。変更後プレビューが更新されます。";
             setPrinterName.SelectedIndexChanged += setPrinterName_SelectedIndexChanged;
@@ -369,6 +355,7 @@
             setDirection.Size = new Size(73, 29);
             setDirection.TabIndex = 5;
             setDirection.Tag = "用紙の向きを指定します。";
+            setDirection.SelectedIndexChanged += PreviewSetting_Changed;
             setDirection.MouseEnter += Menu_MouseEnter;
             setDirection.MouseLeave += Menu_MouseLeave;
             // 
@@ -391,9 +378,10 @@
             setPaper.FormattingEnabled = true;
             setPaper.Location = new Point(125, 94);
             setPaper.Name = "setPaper";
-            setPaper.Size = new Size(154, 29);
+            setPaper.Size = new Size(179, 29);
             setPaper.TabIndex = 4;
             setPaper.Tag = "用紙サイズを指定します。";
+            setPaper.SelectedIndexChanged += setPaper_SelectedIndexChanged;
             setPaper.MouseEnter += Menu_MouseEnter;
             setPaper.MouseLeave += Menu_MouseLeave;
             // 
@@ -415,9 +403,9 @@
             groupBox3.Controls.Add(setFont);
             groupBox3.Controls.Add(label6);
             groupBox3.Controls.Add(setFontSize);
-            groupBox3.Location = new Point(10, 408);
+            groupBox3.Location = new Point(15, 363);
             groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(290, 136);
+            groupBox3.Size = new Size(315, 136);
             groupBox3.TabIndex = 3;
             groupBox3.TabStop = false;
             groupBox3.Text = "ファイル名";
@@ -429,9 +417,10 @@
             setFileName.FormattingEnabled = true;
             setFileName.Location = new Point(125, 22);
             setFileName.Name = "setFileName";
-            setFileName.Size = new Size(158, 29);
+            setFileName.Size = new Size(183, 29);
             setFileName.TabIndex = 10;
             setFileName.Tag = "ファイル名の表示を指定します。";
+            setFileName.SelectedIndexChanged += PreviewSetting_Changed;
             setFileName.MouseEnter += Menu_MouseEnter;
             setFileName.MouseLeave += Menu_MouseLeave;
             // 
@@ -460,9 +449,10 @@
             setFont.FormattingEnabled = true;
             setFont.Location = new Point(125, 58);
             setFont.Name = "setFont";
-            setFont.Size = new Size(158, 29);
+            setFont.Size = new Size(183, 29);
             setFont.TabIndex = 11;
             setFont.Tag = "フォントを指定します。";
+            setFont.SelectedIndexChanged += PreviewSetting_Changed;
             setFont.MouseEnter += Menu_MouseEnter;
             setFont.MouseLeave += Menu_MouseLeave;
             // 
@@ -485,22 +475,9 @@
             setFontSize.TabIndex = 12;
             setFontSize.Tag = "フォントサイズを指定します。(1～16)";
             setFontSize.Value = new decimal(new int[] { 8, 0, 0, 0 });
+            setFontSize.ValueChanged += PreviewSetting_Changed;
             setFontSize.Enter += NumericUpDown_Enter;
             setFontSize.MouseClick += NumericUpDown_MouseClick;
-            // 
-            // btnHaichi
-            // 
-            btnHaichi.ImageAlign = ContentAlignment.MiddleLeft;
-            btnHaichi.Location = new Point(11, 12);
-            btnHaichi.Name = "btnHaichi";
-            btnHaichi.Size = new Size(120, 40);
-            btnHaichi.TabIndex = 13;
-            btnHaichi.Tag = "設定を反映し印刷プレビューを表示します。";
-            btnHaichi.Text = "プレビュー";
-            btnHaichi.UseVisualStyleBackColor = true;
-            btnHaichi.Click += btnPreview_Click;
-            btnHaichi.MouseEnter += Menu_MouseEnter;
-            btnHaichi.MouseLeave += Menu_MouseLeave;
             // 
             // statusStrip1
             // 
@@ -508,7 +485,7 @@
             statusStrip1.Items.AddRange(new ToolStripItem[] { toolStripStatusLabel1 });
             statusStrip1.Location = new Point(0, 756);
             statusStrip1.Name = "statusStrip1";
-            statusStrip1.Size = new Size(837, 26);
+            statusStrip1.Size = new Size(649, 26);
             statusStrip1.TabIndex = 0;
             statusStrip1.Text = "statusStrip1";
             // 
@@ -518,18 +495,6 @@
             toolStripStatusLabel1.Size = new Size(159, 21);
             toolStripStatusLabel1.Text = "toolStripStatusLabel1";
             // 
-            // previewControl
-            // 
-            previewControl.AutoZoom = false;
-            previewControl.Location = new Point(18, 228);
-            previewControl.Name = "previewControl";
-            previewControl.Size = new Size(232, 93);
-            previewControl.TabIndex = 10;
-            previewControl.Zoom = 1D;
-            previewControl.MouseDown += previewControl_MouseDown;
-            previewControl.MouseMove += previewControl_MouseMove;
-            previewControl.MouseUp += previewControl_MouseUp;
-            // 
             // splitContainer1
             // 
             splitContainer1.Cursor = Cursors.SizeWE;
@@ -538,7 +503,10 @@
             // 
             // splitContainer1.Panel1
             // 
-            splitContainer1.Panel1.Controls.Add(panel2);
+            splitContainer1.Panel1.Controls.Add(groupBox1);
+            splitContainer1.Panel1.Controls.Add(groupBox4);
+            splitContainer1.Panel1.Controls.Add(groupBox2);
+            splitContainer1.Panel1.Controls.Add(groupBox3);
             splitContainer1.Panel1.Cursor = Cursors.Default;
             // 
             // splitContainer1.Panel2
@@ -546,11 +514,19 @@
             splitContainer1.Panel2.Controls.Add(previewControl);
             splitContainer1.Panel2.Controls.Add(panel1);
             splitContainer1.Panel2.Cursor = Cursors.Default;
-            splitContainer1.Size = new Size(669, 678);
-            splitContainer1.SplitterDistance = 367;
+            splitContainer1.Size = new Size(484, 678);
+            splitContainer1.SplitterDistance = 343;
             splitContainer1.SplitterWidth = 8;
             splitContainer1.TabIndex = 0;
             splitContainer1.TabStop = false;
+            // 
+            // previewControl
+            // 
+            previewControl.BackColor = Color.FromArgb(90, 90, 90);
+            previewControl.Location = new Point(21, 137);
+            previewControl.Name = "previewControl";
+            previewControl.Size = new Size(88, 114);
+            previewControl.TabIndex = 12;
             // 
             // panel1
             // 
@@ -558,7 +534,7 @@
             panel1.Dock = DockStyle.Top;
             panel1.Location = new Point(0, 0);
             panel1.Name = "panel1";
-            panel1.Size = new Size(294, 30);
+            panel1.Size = new Size(133, 30);
             panel1.TabIndex = 11;
             // 
             // Pagelabel
@@ -566,7 +542,7 @@
             Pagelabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             Pagelabel.Location = new Point(3, 5);
             Pagelabel.Name = "Pagelabel";
-            Pagelabel.Size = new Size(288, 21);
+            Pagelabel.Size = new Size(127, 21);
             Pagelabel.TabIndex = 0;
             Pagelabel.Text = "ページ";
             Pagelabel.TextAlign = ContentAlignment.MiddleCenter;
@@ -577,10 +553,10 @@
             // toolStripContainer1.ContentPanel
             // 
             toolStripContainer1.ContentPanel.Controls.Add(splitContainer1);
-            toolStripContainer1.ContentPanel.Size = new Size(745, 702);
+            toolStripContainer1.ContentPanel.Size = new Size(572, 702);
             toolStripContainer1.Location = new Point(6, 12);
             toolStripContainer1.Name = "toolStripContainer1";
-            toolStripContainer1.Size = new Size(745, 741);
+            toolStripContainer1.Size = new Size(572, 741);
             toolStripContainer1.TabIndex = 13;
             toolStripContainer1.Text = "toolStripContainer1";
             // 
@@ -595,7 +571,7 @@
             toolStrip1.Items.AddRange(new ToolStripItem[] { btnPrint, toolStripSeparator1, btnPrintSet, btnPageSet, toolStripSeparator2, btnZoomIn, btnZoomOut, toolStripSeparator4, btnPrev, btnNext, toolStripSeparator3, btnClose, toolStripSeparator5, btnOption });
             toolStrip1.Location = new Point(3, 0);
             toolStrip1.Name = "toolStrip1";
-            toolStrip1.Size = new Size(461, 39);
+            toolStrip1.Size = new Size(430, 39);
             toolStrip1.TabIndex = 0;
             // 
             // btnPrint
@@ -776,7 +752,7 @@
             // 
             AutoScaleDimensions = new SizeF(9F, 21F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(837, 782);
+            ClientSize = new Size(649, 782);
             Controls.Add(toolStripContainer1);
             Controls.Add(statusStrip1);
             Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
@@ -788,7 +764,6 @@
             FormClosing += Form4_FormClosing;
             Load += Form4_Load;
             KeyDown += Form4_KeyDown;
-            panel2.ResumeLayout(false);
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)yoko).EndInit();
@@ -819,15 +794,12 @@
         }
 
         #endregion
-        private Panel panel2;
         private StatusStrip statusStrip1;
-        private PrintPreviewControl previewControl;
         private NumericUpDown yoko;
         private NumericUpDown tate;
         private Label label2;
         private Label label1;
         private SplitContainer splitContainer1;
-        private Button btnHaichi;
         private ComboBox setDpi;
         private Label label4;
         private ToolStripStatusLabel toolStripStatusLabel1;
@@ -875,5 +847,6 @@
         private ToolStripSeparator toolStripSeparator5;
         private ToolStripDropDownButton btnOption;
         private ToolStripMenuItem btnIconLabel;
+        private printPreviewViewer previewControl;
     }
 }

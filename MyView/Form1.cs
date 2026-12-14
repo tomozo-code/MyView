@@ -59,7 +59,8 @@ using System.Windows.Forms;
 // --------------------------------------------------------
 // ユーザーコントロール
 // --------------------------------------------------------
-//imageThumbnailViewer.cs:サムネイル表示用 Form1に配置
+// imageThumbnailViewer.cs:サムネイル表示用 Form1に配置
+// printPreviewViewer.cs:印刷プレビュー用 Form4・Form5に配置
 
 namespace MyView
 {
