@@ -89,6 +89,9 @@ namespace MyView
         // スライダーをドラッグ中かどうか
         private bool _isSliderOperating = false;
 
+        // treeViewFoldersホバー中ノード
+        private TreeNode? hoverNode = null;
+
         // ============================================================
         // コンストラクタ
         // ============================================================
@@ -209,16 +212,32 @@ namespace MyView
             // 右側：プレビュー画像
             pictureBox2.Image = _previewImage;
 
-            toolHintTxt = "画像補正を行います。"; ;
+            toolHintTxt = "画像補正を行います。";
 
             // 初期設定
             SetupComponents();
+
+            // 自前描画を有効化
+            //treeView1.DrawMode = TreeViewDrawMode.OwnerDrawText;
 
             // スライダー共通イベントを登録
             RegisterSliderEvents(this);
 
             //  EscキーをCancelボタンに割り当て
             this.CancelButton = CancelBtn;
+
+            // TreeViewのちらつき防止(普通は触れないので呪文を唱える感じ)
+            // TreeView の「ダブルバッファ」を強制ONにして、描画ちらつきを減らす
+            // ダブルバッファとは、画面に直接描かずに、裏画面（メモリ）に描く → 下書きしてから一瞬で貼る感じ
+            // TreeViewクラス情報取得しアクセス
+            typeof(TreeView).InvokeMember(
+                "DoubleBuffered",
+                System.Reflection.BindingFlags.NonPublic | // 隠しプロパティも対象に触る
+                System.Reflection.BindingFlags.Instance | // TreeView 個体に対して設定
+                System.Reflection.BindingFlags.SetProperty, // プロパティへ値を書き込む
+                null, // 通常はnullでOK
+                treeView1, // 実際に対象となるTreeView
+                new object[] { true }); // DoubleBuffered = trueと意味する
         }
 
         // ==============================
@@ -520,7 +539,7 @@ namespace MyView
             noiseTxt.Text = "99";
 
             // 輪郭抽出
-            ContourExBar.Value =50;
+            ContourExBar.Value = 50;
             ContourExTxt.Text = "50";
 
             // 加工・変形のTreeViewチェックを解除
@@ -4227,6 +4246,14 @@ namespace MyView
                 // キーを離したときに1回だけプレビューを更新
                 UpdateCorrectionPreview();
             }
+        }
+
+        // ============================================================
+        // TreeView(treeViewFolders)の自前描画
+        // ============================================================
+        private void treeView1_DrawNode(object sender, DrawTreeNodeEventArgs e)
+        {
+
         }
     }
 }

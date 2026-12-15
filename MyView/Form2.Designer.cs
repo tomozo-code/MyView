@@ -186,6 +186,7 @@
             treeView1.DrawNode += treeView1_DrawNode;
             treeView1.AfterSelect += treeView1_AfterSelect;
             treeView1.MouseDown += treeView1_MouseDown;
+            treeView1.MouseLeave += treeView1_MouseLeave;
             treeView1.MouseMove += treeView1_MouseMove;
             // 
             // statusStrip1

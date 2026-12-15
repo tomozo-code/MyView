@@ -174,6 +174,8 @@ namespace MyView
                         "・９キー：作成日時（例：2026/08/08 10:15:22）" + Environment.NewLine +
                         "・画像一覧を印刷(Ctrl＋P)" + Environment.NewLine +
                         "・画像ビュー：サムネイル画像をダブルクリック" + Environment.NewLine +
+                        "・表示サイズ拡大：Ctrl＋ホイール上スクロール" + Environment.NewLine +
+                        "・表示サイズ縮小：Ctrl＋ホイール下スクロール" + Environment.NewLine +
                         "・フォルダーツリーの表示、非表示(Ctrl+F)" + Environment.NewLine +
                         "・情報ボックスの表示、非表示(Ctrl+I)" + Environment.NewLine +
                         "・ブックマークに登録(Ctrl+B)" + Environment.NewLine +
@@ -185,7 +187,7 @@ namespace MyView
                         "・前画像：ホイール上スクロール、↑キー、←キー、PageUpキー、backSpaceキー" + Environment.NewLine +
                         "・次画像：ホイール下スクロール、↓キー、→キー、PageDownキー、Spaceキー" + Environment.NewLine +
                         "・拡大：Ctrl＋ホイール上スクロール、＋キー" + Environment.NewLine +
-                        "・縮小：Ctrl＋ホイール下スクロールで縮小、－キー" + Environment.NewLine +
+                        "・縮小：Ctrl＋ホイール下スクロール、－キー" + Environment.NewLine +
                         "・画像内移動：右ドラッグ、Ctrl＋矢印キー(1pxずつ)、Ctrl＋Shift＋矢印キー(10pxずつ)" + Environment.NewLine +
                         "・左ドラッグで枠描画：" + Environment.NewLine +
                         "　　枠内クリックで拡大" + Environment.NewLine +
@@ -337,8 +339,8 @@ namespace MyView
             // 線色(選択状態は白、未選択は黒)
             Color lineColor =
                 isSelected
-                ? Color.White
-                : Color.Blue; // Black;
+                ? Color.DarkBlue  //White
+                : Color.DarkBlue;   //Black;
 
 
             // 線を描くための Pen 作成
@@ -561,6 +563,21 @@ namespace MyView
             if (useHoverNode != node)
             {
                 useHoverNode = node;
+                treeView1.Invalidate();
+            }
+        }
+
+        // ============================================================
+        // TreeViewからマウスが離れたとき
+        // ============================================================
+        private void treeView1_MouseLeave(object sender, EventArgs e)
+        {
+            // ホバー状態を解除
+            if (useHoverNode != null)
+            {
+                useHoverNode = null;
+
+                // 再描画
                 treeView1.Invalidate();
             }
         }

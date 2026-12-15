@@ -229,6 +229,12 @@ namespace MyView
             imageThumbnailViewer1.ImageDoubleClicked -= ImageThumbnailViewer1_ImageDoubleClicked;
             imageThumbnailViewer1.ImageDoubleClicked += ImageThumbnailViewer1_ImageDoubleClicked;
 
+            // Ctrl + ホイールによるサムネイルサイズ変更
+            imageThumbnailViewer1.ThumbnailSizeChangeRequested += size =>
+            {
+                numThumbnailSize.Value = size;
+            };
+
             // imageThumbnailViewer のドロップイベント
             imageThumbnailViewer1.FileDropped -= ImageThumbnailViewer1_FileDropped;
             imageThumbnailViewer1.FileDropped += ImageThumbnailViewer1_FileDropped;
@@ -326,6 +332,33 @@ namespace MyView
 
             // 起動時に前回のフォルダーを復元
             await RestoreLastFolderAsync();
+        }
+
+        // ============================================================
+        // フォルダーアイコン取得
+        // ============================================================
+        private Image GetFolderTreeIcon(string path, string nodeType)
+        {
+            switch (nodeType)
+            {
+                case "Desktop":
+                    return Properties.Resources.desktop;
+
+                case "Documents":
+                    return Properties.Resources.document;
+
+                case "Downloads":
+                    return Properties.Resources.download2;
+
+                case "Pictures":
+                    return Properties.Resources.picture;
+
+                case "Drive":
+                    return Properties.Resources.harddrive;
+
+                default:
+                    return Properties.Resources.folder2;
+            }
         }
 
         // ============================================================
@@ -761,7 +794,8 @@ namespace MyView
             {
                 var node = new TreeNode(drive.Name)
                 {
-                    Tag = drive.RootDirectory.FullName
+                    Tag = drive.RootDirectory.FullName,
+                    Name = "Drive"
                 };
 
                 node.Nodes.Add("...");
@@ -784,7 +818,14 @@ namespace MyView
 
             var node = new TreeNode(displayName)
             {
-                Tag = path
+                Tag = path,
+                Name = displayName switch
+                {
+                    "デスクトップ" => "Desktop",
+                    "ドキュメント" => "Documents",
+                    "ピクチャ" => "Pictures",
+                    _ => "Folder"
+                }
             };
 
             node.Nodes.Add("...");
@@ -809,7 +850,8 @@ namespace MyView
 
             var node = new TreeNode(displayName)
             {
-                Tag = path
+                Tag = path,
+                Name = "Downloads"
             };
 
             node.Nodes.Add("...");
@@ -849,7 +891,8 @@ namespace MyView
                 {
                     var childNode = new TreeNode(dir.Name)
                     {
-                        Tag = dir.FullName
+                        Tag = dir.FullName,
+                        Name = "Folder"
                     };
 
                     childNode.Nodes.Add("...");
@@ -2704,9 +2747,9 @@ namespace MyView
             // マウスホバー中？
             else if (e.Node == hoverNode)
             {
-                // ホバー色(薄いグレー)
-                //backColor = Color.Gray;
-                backColor = Color.FromArgb(200, 200, 200);
+                // ホバー色(グレー)
+                backColor = Color.DimGray;
+                //backColor = Color.FromArgb(200, 200, 200);
 
             }
             // 選択もホバーもしてない
@@ -2738,8 +2781,8 @@ namespace MyView
             // 線色(選択状態は白、未選択は黒)
             Color lineColor =
                 isSelected
-                ? Color.White
-                : Color.Blue; // Black;
+                ? Color.DarkBlue  //White
+                : Color.DarkBlue;   //Black;
 
 
             // 線を描くための Pen 作成
@@ -2867,9 +2910,49 @@ namespace MyView
 
             }
 
+            // ノードアイコン描画
+            // ノードの種類に応じたアイコンを取得
+            Image icon = GetFolderTreeIcon(
+                e.Node.Tag?.ToString() ?? "",
+                e.Node.Name);
+
+            // アイコンの表示サイズ
+            int iconSize = 24;
+
+            // アイコンの表示位置
+            Rectangle iconRect = new Rectangle(
+                e.Bounds.X + 2,
+                e.Bounds.Y + (treeViewFolders.ItemHeight - iconSize) / 2,
+                iconSize,
+                iconSize
+            );
+
+            // アイコンを描画
+            g.DrawImage(icon, iconRect);
+
+
             // ノードごとの文字設定
             // ノード文字色(選択時の文字の色)
-            Color foreColor = (e.State & TreeNodeStates.Selected) != 0 ? Color.Black : e.Node.ForeColor;
+            //Color foreColor = (e.State & TreeNodeStates.Selected) != 0 ? Color.Black : e.Node.ForeColor;
+
+            // ノード文字色
+            Color foreColor;
+
+            if (isSelected)
+            {
+                // 選択中
+                foreColor = Color.Black;
+            }
+            else if (e.Node == hoverNode)
+            {
+                // マウスホバー中
+                foreColor = Color.White;
+            }
+            else
+            {
+                // 通常時
+                foreColor = e.Node.ForeColor;
+            }
 
             // ベースフォント
             Font baseFont = e.Node.NodeFont ?? treeViewFolders.Font;
@@ -2880,7 +2963,8 @@ namespace MyView
                 : baseFont.Style;
 
             // 描画位置
-            int textX = e.Bounds.X + 5;
+            //int textX = e.Bounds.X + 5;
+            int textX = e.Bounds.X + 22;
 
             // 文字描画範囲(上下中央用Rect)
             Rectangle textRect = new Rectangle(
@@ -2975,6 +3059,21 @@ namespace MyView
             if (hoverNode != node)
             {
                 hoverNode = node;
+                treeViewFolders.Invalidate();
+            }
+        }
+
+        // ============================================================
+        // TreeViewからマウスが離れたとき
+        // ============================================================
+        private void treeViewFolders_MouseLeave(object sender, EventArgs e)
+        {
+            // ホバー状態を解除
+            if (hoverNode != null)
+            {
+                hoverNode = null;
+
+                // 再描画
                 treeViewFolders.Invalidate();
             }
         }

@@ -44,6 +44,9 @@ namespace MyView
         // 選択しているサムネイル番号
         private int _selectedIndex = -1;
 
+        // サムネイルサイズ変更要求イベント
+        public event Action<int>? ThumbnailSizeChangeRequested;
+
         // マウスホバーしているサムネイル番号
         private int _hoveredIndex = -1;
 
@@ -120,6 +123,34 @@ namespace MyView
 
             // 選択状態を更新
             SelectImage(index);
+        }
+
+        // ============================================================
+        // Ctrl + マウスホイールでサムネイルサイズ変更
+        // ============================================================
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            // Ctrlキーが押されている場合
+            if ((ModifierKeys & Keys.Control) == Keys.Control)
+            {
+                // 1回の操作で32ピクセル変更
+                int change = e.Delta > 0 ? 32 : -32;
+
+                int newSize = Math.Max(
+                    64,
+                    Math.Min(512, _thumbnailSize + change));
+
+                // サイズ変更要求をForm1へ通知
+                if (newSize != _thumbnailSize)
+                {
+                    ThumbnailSizeChangeRequested?.Invoke(newSize);
+                }
+
+                return;
+            }
+
+            // Ctrlキーなしなら通常のスクロール
+            base.OnMouseWheel(e);
         }
 
         // ============================================================

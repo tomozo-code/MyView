@@ -596,7 +596,7 @@
             tabControl1.Location = new Point(12, 15);
             tabControl1.Name = "tabControl1";
             tabControl1.SelectedIndex = 0;
-            tabControl1.Size = new Size(2077, 460);
+            tabControl1.Size = new Size(2077, 452);
             tabControl1.TabIndex = 0;
             // 
             // tabPage1
@@ -608,7 +608,7 @@
             tabPage1.Location = new Point(4, 30);
             tabPage1.Name = "tabPage1";
             tabPage1.Padding = new Padding(3);
-            tabPage1.Size = new Size(2069, 426);
+            tabPage1.Size = new Size(2069, 418);
             tabPage1.TabIndex = 0;
             tabPage1.Text = "色彩補正";
             // 
@@ -682,7 +682,7 @@
             // 
             panel3.Controls.Add(colorCorrectionResetBtn);
             panel3.Dock = DockStyle.Bottom;
-            panel3.Location = new Point(3, 378);
+            panel3.Location = new Point(3, 370);
             panel3.Name = "panel3";
             panel3.Size = new Size(2063, 45);
             panel3.TabIndex = 23;
@@ -709,7 +709,7 @@
             tabPage2.Location = new Point(4, 30);
             tabPage2.Name = "tabPage2";
             tabPage2.Padding = new Padding(3);
-            tabPage2.Size = new Size(2069, 426);
+            tabPage2.Size = new Size(2069, 418);
             tabPage2.TabIndex = 1;
             tabPage2.Text = "画像効果";
             // 

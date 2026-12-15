@@ -154,6 +154,7 @@
             treeViewFolders.DrawNode += treeViewFolders_DrawNode;
             treeViewFolders.AfterSelect += TreeViewFolders_AfterSelect;
             treeViewFolders.MouseDown += treeViewFolders_MouseDown;
+            treeViewFolders.MouseLeave += treeViewFolders_MouseLeave;
             treeViewFolders.MouseMove += treeViewFolders_MouseMove;
             // 
             // conMenu2
