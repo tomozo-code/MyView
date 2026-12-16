@@ -1037,11 +1037,11 @@ namespace MyView
             }
 
             // --- ツリー線描画 ----------------
-            // 線色(選択状態は白、未選択は黒)
+            // 線色(選択、未選択ともにダークブルー)
             Color lineColor =
                 isSelected
-                ? Color.White
-                : Color.Blue; // Black;
+                ? Color.DarkBlue  //White
+                : Color.DarkBlue;   //Black;
 
 
             // 線を描くための Pen 作成
@@ -1186,10 +1186,8 @@ namespace MyView
 
             // 文字描画範囲(上下中央用Rect)
             Rectangle textRect = new Rectangle(
-                //e.Bounds.X + 20,
                 textX,
                 e.Bounds.Y,
-                //e.Bounds.Width + e.Bounds.X,
                 bookMarkTreeView.Width - textX - 4,
                 bookMarkTreeView.ItemHeight
             );

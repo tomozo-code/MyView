@@ -166,6 +166,7 @@
             // 
             // treeView1
             // 
+            treeView1.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
             treeView1.Location = new Point(18, 31);
             treeView1.Name = "treeView1";
             treeNode1.Name = "thumbnail";
@@ -181,6 +182,7 @@
             treeNode6.Name = "licenses";
             treeNode6.Text = "サードパーティライセンス";
             treeView1.Nodes.AddRange(new TreeNode[] { treeNode5, treeNode6 });
+            treeView1.ShowLines = false;
             treeView1.Size = new Size(154, 268);
             treeView1.TabIndex = 0;
             treeView1.DrawNode += treeView1_DrawNode;

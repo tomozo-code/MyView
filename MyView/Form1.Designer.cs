@@ -148,6 +148,7 @@
             treeViewFolders.HideSelection = false;
             treeViewFolders.Location = new Point(36, 23);
             treeViewFolders.Name = "treeViewFolders";
+            treeViewFolders.ShowLines = false;
             treeViewFolders.Size = new Size(136, 107);
             treeViewFolders.TabIndex = 0;
             treeViewFolders.BeforeExpand += TreeViewFolders_BeforeExpand;

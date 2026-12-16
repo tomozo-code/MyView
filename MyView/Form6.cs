@@ -13,7 +13,7 @@ using System.Windows.Forms;
 using static System.ComponentModel.Design.ObjectSelectorEditor;
 
 // --------------------------------------------------------
-// 画像に対して色調補正を行うフォーム
+// 画像に対して画像補正(色彩補正・画像効果)を行うフォーム
 // --------------------------------------------------------
 
 namespace MyView
@@ -218,7 +218,7 @@ namespace MyView
             SetupComponents();
 
             // 自前描画を有効化
-            //treeView1.DrawMode = TreeViewDrawMode.OwnerDrawText;
+            treeView1.DrawMode = TreeViewDrawMode.OwnerDrawText;
 
             // スライダー共通イベントを登録
             RegisterSliderEvents(this);
@@ -3790,7 +3790,7 @@ namespace MyView
         // ============================================================
         private void treeView1_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
         {
-            /*
+            // クリック位置の判定
             TreeViewHitTestInfo hit = treeView1.HitTest(e.Location);
 
             // ノードが存在しない場合は何もしない
@@ -3801,13 +3801,16 @@ namespace MyView
             if (hit.Node.Parent == null)
                 return;
 
-            // チェックボックス部分はTreeView本来の動作に任せる
-            if (hit.Location != TreeViewHitTestLocations.Label)
+            // チェックボックス・展開ボタン・ツリー線は除外
+            if (hit.Location == TreeViewHitTestLocations.StateImage ||
+                hit.Location == TreeViewHitTestLocations.PlusMinus ||
+                hit.Location == TreeViewHitTestLocations.Image)
+            {
                 return;
+            }
 
-            // 文字部分をクリックしたらチェック状態を反転
+            // 文字・余白部分をクリックしたらチェック状態を反転
             hit.Node.Checked = !hit.Node.Checked;
-            */
         }
 
         // ============================================================
@@ -4249,10 +4252,366 @@ namespace MyView
         }
 
         // ============================================================
-        // TreeView(treeViewFolders)の自前描画
+        // TreeView1の自前描画
         // ============================================================
         private void treeView1_DrawNode(object sender, DrawTreeNodeEventArgs e)
         {
+            //e.DrawDefault = true;
+
+            // 標準描画を停止
+            e.DrawDefault = false;
+
+            // 描画用の Graphics オブジェクトを取り出す
+            Graphics g = e.Graphics;
+
+            // null対策
+            if (e.Node == null) return;
+
+            // --- 選択・ホバー状態に応じた背景を描画 -----------------------
+            // 選択状態
+            bool isSelected = (treeView1.SelectedNode == e.Node);
+
+            // 背景色
+            Color backColor;
+
+            // 行全体の描画範囲
+            // x座標、Y座標、幅、高さ を指定
+            Rectangle rowRect = new Rectangle(
+                0, // x座標(左端から塗る)
+                e.Bounds.Top, // y座標(今描画しているフォルダーの上端)
+                treeView1.Width - 1, // 幅(TreeViewの全幅)
+                treeView1.ItemHeight - 1 // 高さ(TreeViewの全高)
+            );
+
+            // 選択中？
+            if (isSelected)
+            {
+                // 選択中だったら背景を 指定色で塗る
+                backColor = Color.LightSkyBlue;
+                // Windows標準選択色
+                //backColor = SystemColors.Highlight;
+            }
+
+            // マウスホバー中？
+            else if (e.Node == hoverNode)
+            {
+                // ホバー色(薄いグレー)
+                //backColor = Color.Gray;
+                backColor = Color.FromArgb(200, 200, 200);
+
+            }
+            // 選択もホバーもしてない
+            else
+            {
+                // TreeView通常背景色を使う
+                backColor = treeView1.BackColor;
+            }
+
+            // 背景塗り
+            using (Brush backBrush = new SolidBrush(backColor))
+            {
+                // 塗り潰し
+                g.FillRectangle(backBrush, rowRect);
+
+            }
+
+            // 選択中の場合は枠線を描画
+            if (isSelected)
+            {
+                using (Pen borderPen = new Pen(Color.DodgerBlue, 1))
+                {
+                    // 枠線
+                    g.DrawRectangle(borderPen, rowRect);
+                }
+            }
+
+
+            // --- チェックボックス描画 ----------------
+            if (treeView1.CheckBoxes)
+            {
+                // チェックボックスの状態
+                var checkState = e.Node.Checked
+                    ? System.Windows.Forms.VisualStyles.CheckBoxState.CheckedNormal
+                    : System.Windows.Forms.VisualStyles.CheckBoxState.UncheckedNormal;
+
+                // チェックボックスのサイズ
+                Size checkSize = CheckBoxRenderer.GetGlyphSize(
+                    g,
+                    checkState
+                );
+
+                // 描画位置
+                Rectangle checkRect = new Rectangle(
+                    e.Bounds.X - 10,
+                    e.Bounds.Y + (treeView1.ItemHeight - checkSize.Height) / 2,
+                    checkSize.Width,
+                    checkSize.Height
+                );
+
+                // 描画
+                CheckBoxRenderer.DrawCheckBox(
+                    g,
+                    checkRect.Location,
+                    checkState
+                );
+            }
+
+
+            // --- ツリー線描画 ----------------
+            // 線色(選択、未選択ともにダークブルー)
+            Color lineColor =
+                isSelected
+                ? Color.DarkBlue  //White
+                : Color.DarkBlue;   //Black;
+
+
+            // 線を描くための Pen 作成
+            using (Pen linePen = new Pen(lineColor))
+            {
+                // 使える線種
+                // DashStyle.Solid       実線
+                // DashStyle.Dot         点線 ← Explorer風
+                // DashStyle.Dash        長い破線
+                // DashStyle.DashDot     一点鎖線
+                // DashStyle.DashDotDot  二点鎖線
+                //linePen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dot;
+                linePen.DashStyle = System.Drawing.Drawing2D.DashStyle.Solid;
+                // 線幅
+                linePen.Width = 1;
+                // 線を線幅の真ん中に書く
+                linePen.Alignment = System.Drawing.Drawing2D.PenAlignment.Center;
+
+                // ノード中央Y座標計算
+                int midY = e.Bounds.Top + treeView1.ItemHeight / 2;
+
+                // +ボックス中央X
+                int glyphX = e.Bounds.X - 25;
+
+                // 横線（+からアイコン方向）
+                // ルート以外だけ横線
+                if (e.Node.Level > 0)
+                {
+                    // 子ノードなので横線を描画
+                    g.DrawLine(
+                    linePen, // 使うPen
+                    glyphX + 0, // 開始x座標
+                    midY, // 開始y座標
+                    glyphX + 10, // 終了x座標
+                    midY // 終了y座標
+                    );
+                }
+
+                // 縦線（自ノード）
+                // 末っ子なら中央まで
+                int bottomY;
+
+                // 次兄弟がいない？
+                if (e.Node.NextNode == null)
+                {
+                    // └ (末っ子なので中央で縦線を止める)
+                    bottomY = midY;
+                }
+                else
+                {
+                    // ├ (兄弟おるんで、縦線を下まで伸ばす)
+                    bottomY = e.Bounds.Bottom;
+                }
+                // 縦線描画
+                g.DrawLine(
+                    linePen, // 使うPen
+                    glyphX + 0, // 開始x座標
+                    e.Bounds.Top, // 開始y座標
+                    glyphX + 0, // 終了x座標
+                    bottomY // 終了y座標
+                );
+
+                // 親階層の縦線(親ノード取得)
+                TreeNode? parent = e.Node.Parent;
+
+                //int parentX = glyphX - 20;
+
+                // 親が存在する限り上へ辿る
+                while (parent != null)
+                {
+                    // 親階層のXを計算(縦線が揃うように計算)
+                    int x = (e.Bounds.X - 25) - ((e.Node.Level - parent.Level) * 19);
+
+                    // 次兄弟があるなら縦線継続
+                    if (parent.NextNode != null)
+                    {
+                        g.DrawLine(
+                            linePen, // 使うPen
+                            x + 0, // 開始x座標
+                            e.Bounds.Top, // 開始y座標
+                            x + 0, // 終了x座標
+                            e.Bounds.Bottom // 終了y座標
+                        );
+                    }
+                    // さらに上の親へ移動
+                    parent = parent.Parent;
+                }
+            }
+
+            // ---  + - ボタン描画  --------------------------
+            if (e.Node.Nodes.Count > 0)
+            {
+                // 四角領域を作成
+                Rectangle glyphRect = new Rectangle(
+                    e.Bounds.X - 10,
+                    e.Bounds.Y + (treeView1.ItemHeight - 10) / 2,
+                    10,
+                    10
+                );
+
+                // 枠(枠はグレー、塗り潰しは白)
+                g.FillRectangle(Brushes.White, glyphRect);
+                g.DrawRectangle(Pens.Gray, glyphRect);
+
+                // 横線(-)
+                g.DrawLine(
+                    Pens.Black,
+                    glyphRect.Left + 2,
+                    glyphRect.Top + 5,
+                    glyphRect.Right - 2,
+                    glyphRect.Top + 5
+                );
+
+                // 閉じてる時だけ縦線（＋）
+                if (!e.Node.IsExpanded)
+                {
+                    g.DrawLine(
+                        Pens.Black,
+                        glyphRect.Left + 5,
+                        glyphRect.Top + 2,
+                        glyphRect.Left + 5,
+                        glyphRect.Bottom - 2
+                    );
+                }
+
+            }
+
+            // ノードごとの文字設定
+            // ノード文字色(選択時の文字の色)
+            Color foreColor = (e.State & TreeNodeStates.Selected) != 0 ? Color.Black : e.Node.ForeColor;
+
+            // ベースフォント
+            Font baseFont = e.Node.NodeFont ?? treeView1.Font;
+
+            // 選択中なら太字、それ以外は通常
+            FontStyle fontStyle = isSelected
+                ? baseFont.Style | FontStyle.Bold
+                : baseFont.Style;
+
+            // 描画位置
+            int textX = e.Bounds.X + 5;
+
+            // 文字描画範囲(上下中央用Rect)
+            Rectangle textRect = new Rectangle(
+                textX,
+                e.Bounds.Y,
+                treeView1.Width - textX - 4,
+                treeView1.ItemHeight
+            );
+
+            // 描画用フォントを作成
+            using (Font nodeFont = new Font(baseFont, fontStyle))
+            {
+                // 文字描画
+                TextRenderer.DrawText(
+                    g, // 描画先の Graphics オブジェクト
+                    e.Node.Text, // 描画する文字列
+                    nodeFont, // フォント
+                    textRect, // フォルダー名を書く範囲
+                    foreColor, // 色
+                    TextFormatFlags.VerticalCenter | // 縦方向中央揃え
+                    TextFormatFlags.Left | // 左寄せ
+                    TextFormatFlags.NoPrefix // &を特殊記号として扱わない
+                );
+            }
+        }
+
+
+        // ============================================================
+        // TreeView1のマウスホバー
+        // ============================================================
+        private void treeView1_MouseMove(object sender, MouseEventArgs e)
+        {
+            var node = treeView1.GetNodeAt(e.Location);
+
+            // マウスホバーで薄く塗る
+            if (hoverNode != node)
+            {
+                hoverNode = node;
+                treeView1.Invalidate();
+            }
+        }
+
+        // ============================================================
+        // TreeViewからマウスが離れたとき
+        // ============================================================
+        private void treeView1_MouseLeave(object sender, EventArgs e)
+        {
+            // ホバー状態を解除
+            if (hoverNode != null)
+            {
+                hoverNode = null;
+
+                // 再描画
+                treeView1.Invalidate();
+            }
+        }
+
+        // ============================================================
+        // ルートノードの折りたたみを禁止
+        // ============================================================
+        private void treeView1_BeforeCollapse(object sender, TreeViewCancelEventArgs e)
+        {
+            // ルートノードは折りたたませない
+            if (e.Node?.Parent == null)
+            {
+                e.Cancel = true;
+            }
+        }
+
+        // ============================================================
+        // TreeView1の余白部分をクリックしても行を選択
+        // ============================================================
+        private void treeView1_MouseDown(object sender, MouseEventArgs e)
+        {
+            TreeNode? node = treeView1.GetNodeAt(e.Location);
+
+            if (node == null)
+                return;
+
+            if (e.Button != MouseButtons.Left)
+                return;
+
+            // クリック前に選択されていたノードを取得
+            bool isAlreadySelected = (treeView1.SelectedNode == node);
+
+            // 対象ノードを選択
+            treeView1.SelectedNode = node;
+
+            // 子ノードがない場合は終了
+            if (node.Nodes.Count == 0)
+                return;
+
+            // 選択中のノードを再クリックした場合
+            if (isAlreadySelected)
+            {
+                // 展開・折りたたみを切り替える
+                if (node.IsExpanded)
+                    // たたむ
+                    node.Collapse();
+                else
+                    // 展開
+                    node.Expand();
+            }
+            else
+            {
+                // 新しく選択したノードは展開する
+                node.Expand();
+            }
 
         }
     }

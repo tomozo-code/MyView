@@ -336,7 +336,7 @@ namespace MyView
             }
 
             // --- ツリー線描画 ----------------
-            // 線色(選択状態は白、未選択は黒)
+            // 線色(選択、未選択ともにダークブルー)
             Color lineColor =
                 isSelected
                 ? Color.DarkBlue  //White

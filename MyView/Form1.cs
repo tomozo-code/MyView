@@ -2778,7 +2778,7 @@ namespace MyView
             }
 
             // --- ツリー線描画 ----------------
-            // 線色(選択状態は白、未選択は黒)
+            // 線色(選択、未選択ともにダークブルー)
             Color lineColor =
                 isSelected
                 ? Color.DarkBlue  //White
@@ -2910,7 +2910,7 @@ namespace MyView
 
             }
 
-            // ノードアイコン描画
+            // --- ノードアイコン描画 ----------------
             // ノードの種類に応じたアイコンを取得
             Image icon = GetFolderTreeIcon(
                 e.Node.Tag?.ToString() ?? "",
@@ -2931,7 +2931,7 @@ namespace MyView
             g.DrawImage(icon, iconRect);
 
 
-            // ノードごとの文字設定
+            // --- ノードごとの文字設定 ----------------
             // ノード文字色(選択時の文字の色)
             //Color foreColor = (e.State & TreeNodeStates.Selected) != 0 ? Color.Black : e.Node.ForeColor;
 

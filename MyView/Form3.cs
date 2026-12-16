@@ -1469,6 +1469,7 @@ namespace MyView
 
                 // 画面に合わせて表示
                 FitImageToWindow();
+                // 画像を中央に配置
                 CenterImage();
 
                 // タイトル・ステータス表示
@@ -1785,6 +1786,7 @@ namespace MyView
 
                 // 回転後の画像を画面に合わせる
                 FitImageToWindow();
+                // 画像を中央に配置
                 CenterImage();
 
                 pictureBox1.Invalidate();
@@ -1827,6 +1829,7 @@ namespace MyView
 
                 // 回転後の画像を画面に合わせる
                 FitImageToWindow();
+                // 画像を中央に配置
                 CenterImage();
 
                 pictureBox1.Invalidate();
@@ -2186,8 +2189,9 @@ namespace MyView
             _selectionHandle = SelectionHandle.None;
 
             // 画像を画面に合わせて表示
-            FitImageToWindow();
-            CenterImage();
+            //FitImageToWindow();
+            // 中央に配置
+            //CenterImage();
 
             // タイトルとステータス表示
             Text = "[補正済み画像] - 補正を反映したい場合は、名前を付けて保存";
