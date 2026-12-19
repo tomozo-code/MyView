@@ -223,16 +223,14 @@ namespace MyView
             addDestination.Items.Clear();
 
             // 最上位
-            addDestination.Items.Add(
-                new DestinationItem("最上位", null));
+            addDestination.Items.Add(new DestinationItem("最上位", null));
 
             // グループ
             foreach (BookmarkItem item in _bookmarkData.Items)
             {
                 if (item.Type == BookmarkItemType.Group)
                 {
-                    addDestination.Items.Add(
-                        new DestinationItem(item.Name, item));
+                    addDestination.Items.Add(new DestinationItem(item.Name, item));
                 }
             }
 
@@ -289,8 +287,7 @@ namespace MyView
                 // 表示名を手動変更していない場合はフォルダー名を反映
                 if (!_nameManuallyEdited)
                 {
-                    bookMarkName.Text =
-                        GetFolderName(dialog.SelectedPath);
+                    bookMarkName.Text = GetFolderName(dialog.SelectedPath);
 
                     _nameManuallyEdited = false;
                 }
