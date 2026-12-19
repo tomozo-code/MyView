@@ -78,6 +78,10 @@ namespace MyView
         // 現在選択されている画像効果(ぼかし、シャープ)
         private ImageEffect _currentImageEffect = ImageEffect.None;
 
+        // ぼかし・シャープの設定値を個別に保持
+        private int _blurValue = 10;
+        private int _sharpValue = 99;
+
         private bool _isUpdatingTreeView = false;
 
         // セピア強度（0～99）
@@ -521,10 +525,12 @@ namespace MyView
             // ぼかし
             blurBar.Value = 10;
             blurTxt.Text = "10";
+            _blurValue = 10;
 
             // シャープ
             sharpBar.Value = 99;
             sharpTxt.Text = "99";
+            _sharpValue = 99;
 
             // 輪郭・質感のTreeViewチェックを解除
             ResetTreeViewChecks("輪郭・質感");
@@ -3608,6 +3614,9 @@ namespace MyView
         {
             int value = blurBar.Value;
 
+            // 設定値を保存
+            _blurValue = value;
+
             blurTxt.Text = value.ToString();
 
             if (value > 0)
@@ -3621,10 +3630,14 @@ namespace MyView
             }
             else
             {
+                _currentImageEffect = ImageEffect.None;
+
+                /*
                 _currentImageEffect =
                     sharpBar.Value > 0
                         ? ImageEffect.Sharpen
                         : ImageEffect.None;
+                */
             }
 
             UpdateCorrectionPreview();
@@ -3636,6 +3649,9 @@ namespace MyView
         private void sharpBar_Scroll(object sender, EventArgs e)
         {
             int value = sharpBar.Value;
+
+            // 設定値を保存
+            _sharpValue = value;
 
             sharpTxt.Text = value.ToString();
 
@@ -3650,10 +3666,14 @@ namespace MyView
             }
             else
             {
+                _currentImageEffect = ImageEffect.None;
+
+                /*
                 _currentImageEffect =
                     blurBar.Value > 0
                         ? ImageEffect.Blur
                         : ImageEffect.None;
+                */
             }
 
             UpdateCorrectionPreview();
@@ -3945,19 +3965,39 @@ namespace MyView
             {
                 if (selectedNode.Checked)
                 {
+                    // 保存していたぼかしの値を復元
+                    blurBar.Value = _blurValue;
+                    blurTxt.Text = _blurValue.ToString();
+
+                    // シャープは表示上解除
+                    sharpBar.Value = 0;
+                    sharpTxt.Text = "0";
+
+                    _currentImageEffect = ImageEffect.Blur;
+
+                    /*
                     _currentImageEffect = ImageEffect.Blur;
 
                     // シャープの設定を初期化
                     sharpBar.Value = 99;
                     sharpTxt.Text = "99";
+                    */
                 }
                 else
                 {
+                    // 効果を解除（設定値は保持）
+                    blurBar.Value = 0;
+                    blurTxt.Text = "0";
+
+                    _currentImageEffect = ImageEffect.None;
+
+                    /*
                     _currentImageEffect = ImageEffect.None;
 
                     // ぼかしの設定を初期化
                     blurBar.Value = 10;
                     blurTxt.Text = "10";
+                    */
                 }
             }
 
@@ -3966,19 +4006,39 @@ namespace MyView
             {
                 if (selectedNode.Checked)
                 {
+                    // 保存していたシャープの値を復元
+                    sharpBar.Value = _sharpValue;
+                    sharpTxt.Text = _sharpValue.ToString();
+
+                    // ぼかしは表示上解除
+                    blurBar.Value = 0;
+                    blurTxt.Text = "0";
+
+                    _currentImageEffect = ImageEffect.Sharpen;
+
+                    /*
                     _currentImageEffect = ImageEffect.Sharpen;
 
                     // ぼかしの設定を初期化
                     blurBar.Value = 10;
                     blurTxt.Text = "10";
+                    */
                 }
                 else
                 {
+                    // 効果を解除（設定値は保持）
+                    sharpBar.Value = 0;
+                    sharpTxt.Text = "0";
+
+                    _currentImageEffect = ImageEffect.None;
+
+                    /*
                     _currentImageEffect = ImageEffect.None;
 
                     // シャープの設定を初期化
                     sharpBar.Value = 99;
                     sharpTxt.Text = "99";
+                    */
                 }
             }
 
@@ -4295,9 +4355,9 @@ namespace MyView
             // マウスホバー中？
             else if (e.Node == hoverNode)
             {
-                // ホバー色(薄いグレー)
-                //backColor = Color.Gray;
-                backColor = Color.FromArgb(200, 200, 200);
+                // ホバー色(グレー)
+                backColor = Color.DimGray;
+                //backColor = Color.FromArgb(200, 200, 200);
 
             }
             // 選択もホバーもしてない
@@ -4492,7 +4552,31 @@ namespace MyView
 
             // ノードごとの文字設定
             // ノード文字色(選択時の文字の色)
-            Color foreColor = (e.State & TreeNodeStates.Selected) != 0 ? Color.Black : e.Node.ForeColor;
+            //Color foreColor = (e.State & TreeNodeStates.Selected) != 0 ? Color.Black : e.Node.ForeColor;
+
+            // --- ノードごとの文字設定 ----------------
+            // ノード文字色(選択時の文字の色)
+            //Color foreColor = (e.State & TreeNodeStates.Selected) != 0 ? Color.Black : e.Node.ForeColor;
+
+            // ノード文字色
+            Color foreColor;
+
+            if (isSelected)
+            {
+                // 選択中
+                foreColor = Color.Black;
+            }
+            else if (e.Node == hoverNode)
+            {
+                // マウスホバー中
+                foreColor = Color.White;
+            }
+            else
+            {
+                // 通常時
+                foreColor = e.Node.ForeColor;
+            }
+
 
             // ベースフォント
             Font baseFont = e.Node.NodeFont ?? treeView1.Font;

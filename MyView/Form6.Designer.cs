@@ -350,7 +350,7 @@
             BrightnessBar.Maximum = 255;
             BrightnessBar.Minimum = -255;
             BrightnessBar.Name = "BrightnessBar";
-            BrightnessBar.Size = new Size(1853, 30);
+            BrightnessBar.Size = new Size(1870, 30);
             BrightnessBar.TabIndex = 2;
             BrightnessBar.Tag = "明るさ(範囲：-255～255)";
             BrightnessBar.TickStyle = TickStyle.None;
@@ -407,7 +407,7 @@
             ColorBalanceBar_B.Maximum = 255;
             ColorBalanceBar_B.Minimum = -255;
             ColorBalanceBar_B.Name = "ColorBalanceBar_B";
-            ColorBalanceBar_B.Size = new Size(1853, 30);
+            ColorBalanceBar_B.Size = new Size(1870, 30);
             ColorBalanceBar_B.TabIndex = 11;
             ColorBalanceBar_B.Tag = "青(B)バランス(範囲：-255～255)";
             ColorBalanceBar_B.TickStyle = TickStyle.None;
@@ -437,7 +437,7 @@
             ColorBalanceBar_G.Maximum = 255;
             ColorBalanceBar_G.Minimum = -255;
             ColorBalanceBar_G.Name = "ColorBalanceBar_G";
-            ColorBalanceBar_G.Size = new Size(1853, 30);
+            ColorBalanceBar_G.Size = new Size(1870, 30);
             ColorBalanceBar_G.TabIndex = 8;
             ColorBalanceBar_G.Tag = "緑(G)バランス(範囲：-255～255)";
             ColorBalanceBar_G.TickStyle = TickStyle.None;
@@ -467,7 +467,7 @@
             ColorBalanceBar_R.Maximum = 255;
             ColorBalanceBar_R.Minimum = -255;
             ColorBalanceBar_R.Name = "ColorBalanceBar_R";
-            ColorBalanceBar_R.Size = new Size(1853, 30);
+            ColorBalanceBar_R.Size = new Size(1870, 30);
             ColorBalanceBar_R.TabIndex = 5;
             ColorBalanceBar_R.Tag = "赤(R)バランス(範囲：-255～255)";
             ColorBalanceBar_R.TickStyle = TickStyle.None;
@@ -497,7 +497,7 @@
             contrastBar.Maximum = 127;
             contrastBar.Minimum = -127;
             contrastBar.Name = "contrastBar";
-            contrastBar.Size = new Size(1853, 30);
+            contrastBar.Size = new Size(1870, 30);
             contrastBar.TabIndex = 14;
             contrastBar.Tag = "コントラスト(範囲：-127～127)";
             contrastBar.TickStyle = TickStyle.None;
@@ -527,7 +527,7 @@
             GammaCorrectionBar.Maximum = 699;
             GammaCorrectionBar.Minimum = 1;
             GammaCorrectionBar.Name = "GammaCorrectionBar";
-            GammaCorrectionBar.Size = new Size(1853, 30);
+            GammaCorrectionBar.Size = new Size(1870, 30);
             GammaCorrectionBar.TabIndex = 17;
             GammaCorrectionBar.Tag = "ガンマ補正(範囲：0.01～6.99)";
             GammaCorrectionBar.TickStyle = TickStyle.None;
@@ -558,7 +558,7 @@
             SaturationBar.Maximum = 255;
             SaturationBar.Minimum = -255;
             SaturationBar.Name = "SaturationBar";
-            SaturationBar.Size = new Size(1853, 30);
+            SaturationBar.Size = new Size(1870, 30);
             SaturationBar.TabIndex = 20;
             SaturationBar.Tag = "彩度(範囲：-255～255)";
             SaturationBar.TickStyle = TickStyle.None;
@@ -596,7 +596,7 @@
             tabControl1.Location = new Point(12, 15);
             tabControl1.Name = "tabControl1";
             tabControl1.SelectedIndex = 0;
-            tabControl1.Size = new Size(2077, 404);
+            tabControl1.Size = new Size(2077, 528);
             tabControl1.TabIndex = 0;
             // 
             // tabPage1
@@ -608,7 +608,7 @@
             tabPage1.Location = new Point(4, 30);
             tabPage1.Name = "tabPage1";
             tabPage1.Padding = new Padding(3);
-            tabPage1.Size = new Size(2069, 370);
+            tabPage1.Size = new Size(2069, 494);
             tabPage1.TabIndex = 0;
             tabPage1.Text = "色彩補正";
             // 
@@ -639,7 +639,7 @@
             panel2.Dock = DockStyle.Top;
             panel2.Location = new Point(3, 3);
             panel2.Name = "panel2";
-            panel2.Size = new Size(2046, 340);
+            panel2.Size = new Size(2063, 340);
             panel2.TabIndex = 22;
             // 
             // label6
@@ -682,9 +682,9 @@
             // 
             panel3.Controls.Add(colorCorrectionResetBtn);
             panel3.Dock = DockStyle.Bottom;
-            panel3.Location = new Point(3, 340);
+            panel3.Location = new Point(3, 446);
             panel3.Name = "panel3";
-            panel3.Size = new Size(2046, 45);
+            panel3.Size = new Size(2063, 45);
             panel3.TabIndex = 23;
             // 
             // colorCorrectionResetBtn
@@ -709,7 +709,7 @@
             tabPage2.Location = new Point(4, 30);
             tabPage2.Name = "tabPage2";
             tabPage2.Padding = new Padding(3);
-            tabPage2.Size = new Size(2069, 370);
+            tabPage2.Size = new Size(2069, 494);
             tabPage2.TabIndex = 1;
             tabPage2.Text = "画像効果";
             // 
@@ -1788,7 +1788,7 @@
             sharpHintTxt.ScrollBars = ScrollBars.Both;
             sharpHintTxt.Size = new Size(160, 63);
             sharpHintTxt.TabIndex = 5;
-            sharpHintTxt.Text = "輪郭部分の明暗差を強調して、細部をくっきり見せます。\r\nピントが甘く見える画像の補正、細部の視認性向上。\r\n「ぼかし」を選択すると、「シャープ」設定は初期化されます。\r\n「シャープ」と「ぼかし」は同時設定不可です。";
+            sharpHintTxt.Text = "輪郭部分の明暗差を強調して、細部をくっきり見せます。\r\nピントが甘く見える画像の補正、細部の視認性向上。\r\n「シャープ」と「ぼかし」は同時設定不可です。";
             // 
             // sharpGroup
             // 
@@ -1853,7 +1853,7 @@
             blurHintTxt.ScrollBars = ScrollBars.Both;
             blurHintTxt.Size = new Size(160, 63);
             blurHintTxt.TabIndex = 4;
-            blurHintTxt.Text = "周辺の画素を平均化するなどして、細部や輪郭を滑らかにします。\r\n強度を上げると輪郭が不鮮明になります。(いわゆる、ピンボケのような状態)\r\n「シャープ」を選択すると、「ぼかし」設定は初期化されます。\r\n「ぼかし」と「シャープ」は同時設定不可です。";
+            blurHintTxt.Text = "周辺の画素を平均化するなどして、細部や輪郭を滑らかにします。\r\n強度を上げると輪郭が不鮮明になります。(いわゆる、ピンボケのような状態)\r\n「ぼかし」と「シャープ」は同時設定不可です。";
             // 
             // blurGroup
             // 

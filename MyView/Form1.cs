@@ -3750,11 +3750,9 @@ namespace MyView
             // ブックマークの編集
             else if (item.Type == BookmarkItemType.Bookmark)
             {
-                BookmarkItem? currentGroup =
-                    FindBookmarkOwnerGroup(item);
+                BookmarkItem? currentGroup =  FindBookmarkOwnerGroup(item);
 
-                using Form7 form =
-                    new Form7(_bookmarkData, item, currentGroup);
+                using Form7 form = new Form7(_bookmarkData, item, currentGroup);
 
                 if (form.ShowDialog(this) != DialogResult.OK ||
                     form.ResultBookmark == null)

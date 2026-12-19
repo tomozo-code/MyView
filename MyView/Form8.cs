@@ -1006,9 +1006,9 @@ namespace MyView
             // マウスホバー中？
             else if (e.Node == bookmarkHoverNode)
             {
-                // ホバー色(薄いグレー)
-                //backColor = Color.Gray;
-                backColor = Color.FromArgb(200, 200, 200);
+                // ホバー色(グレー)
+                backColor = Color.DimGray;
+                //backColor = Color.FromArgb(200, 200, 200);
 
             }
             // 選択もホバーもしてない
@@ -1169,9 +1169,29 @@ namespace MyView
 
             }
 
-            // ノードごとの文字設定
+            // --- ノードごとの文字設定 ----------------
             // ノード文字色(選択時の文字の色)
-            Color foreColor = (e.State & TreeNodeStates.Selected) != 0 ? Color.Black : e.Node.ForeColor;
+            //Color foreColor = (e.State & TreeNodeStates.Selected) != 0 ? Color.Black : e.Node.ForeColor;
+
+            // ノード文字色
+            Color foreColor;
+
+            if (isSelected)
+            {
+                // 選択中
+                foreColor = Color.Black;
+            }
+            else if (e.Node == bookmarkHoverNode)
+            {
+                // マウスホバー中
+                foreColor = Color.White;
+            }
+            else
+            {
+                // 通常時
+                foreColor = e.Node.ForeColor;
+            }
+
 
             // ベースフォント
             Font baseFont = e.Node.NodeFont ?? bookMarkTreeView.Font;
